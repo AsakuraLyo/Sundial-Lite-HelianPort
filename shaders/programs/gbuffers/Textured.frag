@@ -392,6 +392,32 @@ void main() {
         #endif
     }
 
+    #ifdef DEBUG_PROGRAM_COLORS
+        // [Debug] Which program drew this pixel
+        vec3 debugProgramColor = vec3(0.5);                    // gray: other Textured.frag programs
+        #if defined COLORWHEEL
+            debugProgramColor = vec3(0.0, 1.0, 0.0);           // green: Colorwheel / Flywheel
+        #elif defined HAND && defined TRANSPARENT
+            debugProgramColor = vec3(1.0, 0.0, 1.0);           // magenta: translucent hand (gbuffers_hand_water)
+        #elif defined HAND
+            debugProgramColor = vec3(1.0, 0.0, 0.0);           // red: solid hand (gbuffers_hand)
+        #elif defined ENTITIES && defined EMISSIVE
+            debugProgramColor = vec3(0.0, 1.0, 1.0);           // cyan: gbuffers_entities_glowing
+        #elif defined ENTITIES
+            debugProgramColor = vec3(0.0, 0.0, 1.0);           // blue: gbuffers_entities
+        #elif defined BEACON && defined EMISSIVE
+            debugProgramColor = vec3(1.0, 0.5, 0.0);           // orange: gbuffers_beaconbeam
+        #elif defined EMISSIVE
+            debugProgramColor = vec3(1.0, 1.0, 0.0);           // yellow: gbuffers_spidereyes (emissive layers)
+        #elif defined PARTICLE
+            debugProgramColor = vec3(1.0);                     // white: gbuffers_textured (particles)
+        #elif defined END_PORTAL
+            debugProgramColor = vec3(0.45, 0.3, 0.15);         // brown: gbuffers_block (block entities)
+        #endif
+        rawData.albedo.rgb = debugProgramColor;
+        rawData.emissive = 1.0;
+    #endif
+
     #ifdef COLORWHEEL
         // [ColorwheelFix] Flywheel geometry drawn in Colorwheel's translucent phase lands after deferred lighting.
         // Tag it so Composite1 shades it as an alpha-blended lit surface instead of refractive stained glass.

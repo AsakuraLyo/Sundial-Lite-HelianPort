@@ -546,3 +546,5 @@ option.VIGNETTE_STYLE=暗角模式
 option.VIGNETTE_STYLE.comment=Helian-MMCO: 在色调映射前对 HDR 画面施加, 衰减为原版的两倍. 原版: 在色调映射后施加
 value.VIGNETTE_STYLE.0=原版
 value.VIGNETTE_STYLE.1=Helian-MMCO
+option.DEBUG_PROGRAM_COLORS=调试: 标记渲染程序
+option.DEBUG_PROGRAM_COLORS.comment=按绘制它的渲染程序给物体涂色. 红=实心手 品红=半透明手 蓝=实体 青=发光实体 黄=发光层(蜘蛛眼睛类) 橙=信标光束 白=粒子 棕=方块实体 绿=Colorwheel 紫=附魔光效/叠加层 灰=其他. 正常游玩请关闭

@@ -504,3 +504,5 @@ option.VIGNETTE_STYLE=Vignette style
 option.VIGNETTE_STYLE.comment=Helian-MMCO: applied to the HDR image before tonemapping with twice the falloff. Upstream: applied after tonemapping.
 value.VIGNETTE_STYLE.0=Upstream
 value.VIGNETTE_STYLE.1=Helian-MMCO
+option.DEBUG_PROGRAM_COLORS=Debug: program colors
+option.DEBUG_PROGRAM_COLORS.comment=Paint objects by the program that drew them. Red=solid hand, magenta=translucent hand, blue=entities, cyan=glowing entities, yellow=emissive layers (spider eyes), orange=beacon beam, white=particles, brown=block entities, green=Colorwheel, purple=glint/overlays, gray=other. Turn off for normal play.

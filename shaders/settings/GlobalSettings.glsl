@@ -177,3 +177,6 @@ const float sunPathRotation = -40.0; // [-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60
 #define HELD_LIGHT_RANGE 16.0 // [4.0 6.0 8.0 10.0 12.0 16.0 20.0 24.0 28.0 32.0 40.0 48.0 64.0]
 #define HELD_LIGHT_SHADOW
 #define HELD_LIGHT_SHADOW_SAMPLES 16 // [8 12 16 20 24 32]
+
+// [Debug] Paint every object with a flat color showing which gbuffers program drew it. Off = normal rendering
+// #define DEBUG_PROGRAM_COLORS

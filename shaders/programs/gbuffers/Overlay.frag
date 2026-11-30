@@ -36,6 +36,9 @@ void main() {
         albedo.rgb = log(3.0 * albedo.rgb + 1.0) / 3.0;
     #endif
     if (albedo.w < alphaTestRef) discard;
+    #ifdef DEBUG_PROGRAM_COLORS
+        albedo.rgb = vec3(0.6, 0.2, 1.0); // [Debug] purple: Overlay.frag (enchant glint, sun / moon, block breaking)
+    #endif
     gbufferData0 = albedo;
 }
 
