@@ -181,10 +181,6 @@ const float sunPathRotation = -40.0; // [-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60
 // [Debug] Paint every object with a flat color showing which gbuffers program drew it. Off = normal rendering
 // #define DEBUG_PROGRAM_COLORS
 
-// [HeldGlowFix] Glow layers of held items (eyes-type render, drawn by gbuffers_spidereyes / entities_glowing during the
-// hand stage) are tagged as hand, so TAA / motion blur reproject them with the hand and the sky is not drawn over them
-#define HELD_ITEM_GLOW_FIX
-
 // [TranslucentEntityFix] Iris draws translucent entities / block entities (e.g. player heads) after deferred lighting.
 // Shade them as lit alpha-blended surfaces instead of stained glass. Off = upstream behaviour
 #define TRANSLUCENT_ENTITY_FIX

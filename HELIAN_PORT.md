@@ -72,19 +72,6 @@
 - 原因：Iris 在延迟光照之后用 `gbuffers_block_translucent` / `gbuffers_entities_translucent` 绘制它们。上游没有定义这两个程序，Iris 退回到普通程序，结果在 Composite1 里被当成染色玻璃。
 - 改动：新增这两个程序（主世界、下界、末地各一份），定义 `TRANSLUCENT_PHASE` 并打上 `MAT_CLRWL_TRANSLUCENT` 材质，沿用 Colorwheel 修复的打光路径；在 `shaders.properties` 中关闭这两个程序的混合。只对 Iris 生效，OptiFine 没有这两个程序。
 
-## 手持物品发光层修复（默认开启，`HELD_ITEM_GLOW_FIX`）
-
-- 症状：拿着某些模组的发光武器转动视角时出现拖影；机械动力的传动杆、粉碎轮等结构，以及云和天空，画在发光部分上面。
-- 原因：发光层使用“蜘蛛眼睛”式渲染，由 `gbuffers_spidereyes` / `gbuffers_entities_glowing` 绘制，没有被标记为手，而且不写深度。原版游戏最后才画手，不写深度也没关系；在延迟渲染里，之后的半透明阶段和合成阶段会画到它上面。
-- 改动：
-  - `Textured.frag`：非手部程序在 `renderStage` 为手部阶段时，把材质标记为 `MAT_HAND`。
-  - `Composite13.frag`：开启时每帧把 colortex2 清空为 0。天空不写 colortex2，不清空的话天空像素上是旧数据，无法判断发光层这一帧有没有画在那里。这和 BSL、Complementary 一样，把缓冲区常量放在选项的条件编译里。
-  - `Composite0.frag`：实心深度和半透明深度都是天空、但被标记为手的像素，直接输出发光颜色，不画天空和云。
-  - `Composite1.frag`：Deferred0 已标记为手（colortex6 中深度加 1）的像素上，忽略不是手本身的半透明层。
-  - `Composite6.frag`：判断是否为手时，同时读取 G-Buffer 中的材质标记（Composite2 只在前景深度不是天空且开启反射时才记录）。
-  - `Composite7.frag`：被标记为手、但深度不在手部范围内的像素，速度设为 0。
-- 已知限制：发光层盖在天空上、背后还有远处的水或玻璃时，半透明层仍可能画在它上面（Deferred0 不会标记天空像素）。
-
 ## 调试：标记渲染程序（`DEBUG_PROGRAM_COLORS`，默认关闭）
 
 按绘制物体的程序给物体涂纯色：红 = 实心手，品红 = 半透明手，蓝 = 实体，青 = 发光实体，黄 = 发光层，橙 = 信标光束，白 = 粒子，棕 = 方块实体，绿 = Colorwheel，紫 = 附魔光效与叠加层，灰 = 其他。

@@ -127,12 +127,6 @@ vec3 calculateVelocity(vec3 coord, ivec2 texel, float materialID, float parallax
         view.z *= MC_HAND_DEPTH;
         view = view * 0.5 + 0.5;
     }
-    #ifdef HELD_ITEM_GLOW_FIX
-        else if (materialID == MAT_HAND) {
-            // [HeldGlowFix] Tagged as hand but the depth is not in the hand range: a held item glow layer that wrote no
-            // depth, so the depth belongs to whatever is behind it. It stays fixed on screen, keep the velocity at zero.
-        }
-    #endif
     else if (coord.z > 0.7) {
         #ifdef LOD
             if (coord.z > 1.0) {

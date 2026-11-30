@@ -38,11 +38,6 @@ noperspective in vec4 coordRange;
 #include "/libs/Common.glsl"
 #include "/libs/Parallax.glsl"
 
-#if defined HELD_ITEM_GLOW_FIX && !defined HAND && defined MC_RENDER_STAGE_HAND_SOLID && defined MC_RENDER_STAGE_HAND_TRANSLUCENT
-    #define HELD_ITEM_GLOW_TAG
-    uniform int renderStage;
-#endif
-
 // [Helian-MMCO port]
 #if (defined ENTITIES || defined HAND) && RAIN_PUDDLE_ENTITY > 0
     #define USE_RAIN_PUDDLE
@@ -162,12 +157,6 @@ void main() {
         // [TranslucentEntityFix] gbuffers_block_translucent / gbuffers_entities_translucent: drawn after deferred lighting,
         // tag like Colorwheel translucent geometry so Composite1 lights it instead of treating it as stained glass
         rawData.materialID = MAT_CLRWL_TRANSLUCENT;
-    #endif
-    #if defined HELD_ITEM_GLOW_TAG && !defined COLORWHEEL && !defined PARTICLE
-        // [HeldGlowFix] A non-hand program drawing during the hand stage is a held item layer
-        if (renderStage == MC_RENDER_STAGE_HAND_SOLID || renderStage == MC_RENDER_STAGE_HAND_TRANSLUCENT) {
-            rawData.materialID = MAT_HAND;
-        }
     #endif
     rawData.parallaxOffset = 0.0;
     rawData.depth = 0.0;

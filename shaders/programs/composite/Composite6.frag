@@ -31,11 +31,6 @@ void main() {
     float screenDepth = textureLod(DOF_DEPTH_TEXTURE, texcoord, 0.0).x;
     float materialID = texelFetch(colortex0, texel, 0).z;
     bool isHand = abs(materialID * 255.0 - MAT_HAND) < 0.4;
-    #ifdef HELD_ITEM_GLOW_FIX
-        // [HeldGlowFix] Also read the hand tag straight from the gbuffer: Composite2 only records it where the front depth is not
-        // sky and only with reflections on. colortex2 is cleared every frame with this option, so the tag is always current.
-        isHand = isHand || round(unpackM3P13(texelFetch(colortex2, texel, 0).w).x * 7.0) == MAT_HAND;
-    #endif
     #ifdef CORRECT_DOF_HAND_DEPTH
         float handDepth = screenDepth / MC_HAND_DEPTH - 0.5 / MC_HAND_DEPTH + 0.5;
         if (isHand && abs(handDepth - 0.5) < 0.5) {

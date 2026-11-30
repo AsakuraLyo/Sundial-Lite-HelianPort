@@ -52,15 +52,6 @@ void main() {
     GbufferData gbufferData = getGbufferData(texel, texcoord);
     float waterDepth = textureLod(depthtex0, texcoord, 0.0).r;
     float solidDepth = gbufferData.depth;
-    #ifdef HELD_ITEM_GLOW_FIX
-        // [HeldGlowFix] Deferred0 tagged this pixel as hand (depth + 1 in colortex6) before the translucent pass. Held item glow
-        // layers write no depth, so translucent geometry drawn later (e.g. Flywheel / Colorwheel parts, glass) can land on them.
-        // Vanilla draws the hand over everything: ignore any translucent layer here that is not the hand itself.
-        if (waterDepth < solidDepth && gbufferData.materialID != MAT_HAND &&
-            uintBitsToFloat(texelFetch(colortex6, texel, 0).r) > 1.000001) {
-            waterDepth = solidDepth;
-        }
-    #endif
     vec4 solidColor = texelFetch(colortex3, texel, 0);
     vec3 viewPos;
     #ifdef LOD
