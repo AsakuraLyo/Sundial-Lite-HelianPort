@@ -1,0 +1,77 @@
+# Sundial Lite + Helian-MMCO 移植版
+
+以最新版 [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite)（`21367d1`，2026-11-29）为底座，
+移植了 [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit)（1.3.18，对应 Git 提交 `010f386`）中有价值的功能。
+
+- **所有新选项的默认值都与原版 Sundial Lite 一致。** 不改任何设置时，画面与原版等价（已用预处理后的源码逐行核对，唯一差异是大气散射常量写法不同导致的浮点舍入，最多 1 ulp）。
+- 所有移植过来的选项都在游戏内菜单 **「Helian-MMCO 移植」** 里，原版菜单没有改动（`sunPathRotation` 仍在「阴影」菜单）。
+- 代码中所有改动处都标注了 `[Helian-MMCO port]`，方便以后同步上游。
+
+## 移植的功能
+
+| 功能 | 新选项 | 对应 Helian 选项 | 与 Helian 的区别 |
+|---|---|---|---|
+| 体积雾 Mie 前向散射 | `VOLUMETRIC_FOG_MIE_STRENGTH` `VOLUMETRIC_FOG_MIE_G` | 同名 | 直接复用上游已有的 `miePhase()`（与 Helian 的 `cloudMiePhase()` 公式相同）；保留上游的 ×5 雾亮度系数 |
+| 云 Mie 前向散射（方块云、写实云、平面云） | `CLOUD_MIE_STRENGTH` `CLOUD_MIE_G` | `CLOUD_REALISTIC_MIE_*` | 改名，因为它对三种云都生效 |
+| 云的阳光强度 | `CLOUD_SUNLIGHT_STRENGTH`（默认 10） | 同名（Helian 默认 7） | — |
+| 反射中写实云的单独画质 | `CLOUD_REALISTIC_*_REFLECTION` | 同名 | 默认 0 / -1 = 跟随主设置；改用内部标记 `CLOUD_REFLECTION_PASS`，不再借用用户开关 `CLOUD_IN_REFLECTION` |
+| AgX 自定义调色（ASC CDL） | `AGX_LOOK = 3` + `AGX_CUSTOM_*` | `AGX_LOOK = 3` + `SLOPE_*` `OFFSET_*` `POWER_*` `SAT_1` | power 使用标准 CDL 含义（Helian 是 `2 - POWER`）；负 offset 时加了下限保护，避免 NaN |
+| 大气散射参数（实验性） | `ATMOSPHERE_RAYLEIGH_*` `ATMOSPHERE_OZONE_*` `ATMOSPHERE_RAYLEIGH_HEIGHT` `SKY_BRIGHTNESS` | `SKYC_*`、写死的臭氧与标高、`SKYBRIGHTNESS` | 臭氧与标高也做成了选项；`SKY_BRIGHTNESS` 是倍率（Helian 的 `SKYBRIGHTNESS` 是替换阳光亮度的绝对值） |
+| 末地光色 | `END_LIGHT_COLOR_R/G/B` | `END_FOG_COLOR_R/G/B` | 替换了上游全部 10 处写死的 `vec3(0.5, 0.2, 0.8)` |
+| 太阳雨 | `SUNSHOWER_STRENGTH`（下雨时保留的阳光比例） | `SUNLIGHTINRAIN`（下雨时削减的比例） | 含义相反；Helian 还把基础阳光从 9.5 降到 8.0，这里不改 |
+| 水浪区域变化 | `WATER_WAVE_REGION_STRENGTH` | `WATER_WAVE1_STRENGTH` | 强度为 0 时不采样噪声，没有额外开销 |
+| 实体与手的雨天潮湿 | `RAIN_PUDDLE_ENTITY` | 同名 | — |
+| 主世界星空 | `OVERWORLD_STARS` `OVERWORLD_STARS_BRIGHTNESS` | 无开关（总是开启） | 星空只在主世界旋转（Helian 会让末地星空也转到一个固定角度）；加了亮度选项 |
+| 日出日落雾泛光 | `SUNSET_FOG_BLOOM_STRENGTH` | `VOLUMETRIC_FOG_BLOOM` + `_STRENGTH` | **额外乘上玩家能看到的天空比例**，山洞和室内不再发光 |
+| 主副手手持点光源 + 屏幕空间阴影 | `HELD_LIGHT_POINT` `HELD_LIGHT_RANGE` `HELD_LIGHT_SHADOW` `HELD_LIGHT_SHADOW_SAMPLES` | 同名（无总开关，总是开启） | 加了总开关；**仅在 Iris 下生效**（上游原有的手持光源增亮也仅限 Iris，避免 OptiFine 下重复计算） |
+
+为了让星空能读取太阳轨迹角度，`sunPathRotation` 从 `Composite13.frag` 移到了 `settings/GlobalSettings.glsl`（选项名和默认值不变）。Helian 自 1.2.13 起就是这样做的。
+
+## 没有移植的内容
+
+- **纯审美的默认值改动**：AgX 替代 uchimura、更厚更均匀的体积雾、更淡的雨雪雾、6 倍夜晚亮度、方块光颜色、泛光强度等。需要的话可以按下表手动调整。
+- **近似技巧**：地面阳光高光（`GROUND_SUN_GLINT`）、逆光透叶光晕（`SUN_SSS_GLOW`）、改写的环境光公式（`ENVIROMENT_DARKNESS`、`SKY_LIGHT_OVERRIDE`、`SKY_LIGHT_GI`）。
+- **写死的小改动**：月光偏蓝（`MOONLIGHT_TINT`）、云的风向、Physics Mod 雪的光滑度、原版 AO 选项。
+- 调试残留的 `SLSR_TEST1`。
+
+## 想接近 Helian 1.3.18 的观感
+
+在「Helian-MMCO 移植」菜单中设置：
+
+| 选项 | 值 |
+|---|---|
+| 体积雾前向散射 / 各向异性 | 0.1 / 0.7 |
+| 云的前向散射 / 各向异性 | 0.06 / 0.7 |
+| 云的阳光强度 | 7.0 |
+| 反射中云的采样数 / 光照采样数 / 噪声层数 / 光照噪声层数 | 6 / 3 / 4 / 2 |
+| 主世界星空 | 开 |
+| 天空亮度 | 2.2 |
+| 瑞利散射 R / G / B | 4.5 / 10.1 / 29.6 |
+| 臭氧吸收 R / G / B | 4.0 / 6.0 / 0.2 |
+| 瑞利散射标高 | 10500 |
+| 末地光色 R / G / B | 1.0 / 1.0 / 0.7 |
+| 太阳雨 | 0.05 |
+| 水浪区域变化 | 1.0 |
+| 日出日落雾泛光 | 0.1 |
+| 手持点光源 / 范围 / 阴影 / 采样数 | 开 / 16 / 开 / 16 |
+| AgX 自定义：斜率 R/G/B | 1.02 / 1.00 / 1.00 |
+| AgX 自定义：偏移 R/G/B | 0.02 / 0.02 / 0.02 |
+| AgX 自定义：幂 R/G/B | 1.15 / 1.10 / 1.15 |
+| AgX 自定义：饱和度 | 0.90 |
+
+并在原版菜单中设置：色调映射曲线 = AgX，AgX 风格 = 自定义。
+
+## 测试情况
+
+- 用 glslang 编译检查了所有 275 个程序（模拟 Iris 和 OptiFine 的宏注入与 `#include` 展开），测试了默认设置、每个功能单独开启、全部功能同时开启这几种组合，相对原版没有新增编译错误。
+  - 原版本身就有 13 个 Colorwheel 模组程序在这种离线检查下无法编译（依赖模组运行时注入的函数），不计入。
+- **没有在游戏内实际运行过**，画面效果需要进游戏确认。特别需要留意：
+  - 手持点光源的阴影与亮度。
+  - 主世界星空的旋转方向是否与太阳一致。
+  - 大幅修改大气散射参数时的天空颜色。
+
+## 许可证与致谢
+
+- Sundial Lite © GeForceLegend，GPL-3.0。
+- Helian-MMCO 的改动 © MoAoXnX；手持光源与阴影由 Han Wang (LycanW) 贡献；均为 GPL-3.0。
+- 本移植版同样以 GPL-3.0 发布，见 `LICENSE`。再分发时请保留以上署名并公开源码。

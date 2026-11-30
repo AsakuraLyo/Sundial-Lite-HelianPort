@@ -467,3 +467,78 @@ option.UNDERGROUND_MODE=地底模式
 option.UNDERGROUND_MODE.comment=完全禁用所有天空与阳光的渲染. 在下界与末地恒定启用（如果没有末地闪光）
 option.SHADOW_DISTORTION_FIX=阴影形变补偿
 option.SHADOW_DISTORTION_FIX.comment=补偿光栅化导致的形变后的阴影映射内预期深度与实际深度不一致的问题. 能部分修复大尺寸表面上的阴影问题. 会影响性能
+
+# [Helian-MMCO port]
+screen.HelianPort=Helian-MMCO 移植
+screen.HelianPort.comment=从 Helian-MMCO（MoAoXnX 制作的 Sundial Lite 修改版）移植的功能. 这里所有选项的默认值都与原版 Sundial Lite 一致
+screen.HP_Lighting=手持光源与太阳雨
+screen.HP_Fog=雾的散射
+screen.HP_Cloud=云的光照与反射画质
+screen.HP_Sky=星空与大气
+screen.HP_Water=水面与潮湿
+screen.HP_Grading=AgX 自定义调色
+option.HELD_LIGHT_POINT=手持点光源
+option.HELD_LIGHT_POINT.comment=主手和副手的光源变成相机旁的点光源, 并取代原版对不透明表面的手持光照图增亮. 仅 Iris
+option.HELD_LIGHT_RANGE=手持光源范围
+option.HELD_LIGHT_SHADOW=手持光源阴影
+option.HELD_LIGHT_SHADOW.comment=手持点光源的屏幕空间阴影. 拿着光源的手不投影, 另一只手会投影
+option.HELD_LIGHT_SHADOW_SAMPLES=手持光源阴影采样数
+option.SUNSHOWER_STRENGTH=太阳雨
+option.SUNSHOWER_STRENGTH.comment=下雨时保留的直射阳光比例. 0 = 原版
+option.VOLUMETRIC_FOG_MIE_STRENGTH=体积雾前向散射
+option.VOLUMETRIC_FOG_MIE_STRENGTH.comment=体积雾的 Mie 相函数: 朝太阳看更亮, 背对太阳更暗. 0 = 原版各向同性
+option.VOLUMETRIC_FOG_MIE_G=体积雾散射各向异性
+option.SUNSET_FOG_BLOOM_STRENGTH=日出日落雾泛光
+option.SUNSET_FOG_BLOOM_STRENGTH.comment=日出日落时远处的泛光雾. 按玩家能看到的天空多少缩放, 山洞内不会出现. 0 = 关闭
+option.CLOUD_SUNLIGHT_STRENGTH=云的阳光强度
+option.CLOUD_MIE_STRENGTH=云的前向散射
+option.CLOUD_MIE_STRENGTH.comment=方块云, 写实云和平面云的 Mie 相函数: 朝太阳方向的云边更亮. 0 = 原版
+option.CLOUD_MIE_G=云的散射各向异性
+option.CLOUD_REALISTIC_HQ_SAMPLES_REFLECTION=反射中云的采样数
+option.CLOUD_REALISTIC_HQ_SAMPLES_REFLECTION.comment=只用于反射中的写实云画质. 调低可以提升性能
+value.CLOUD_REALISTIC_HQ_SAMPLES_REFLECTION.0=跟随主设置
+option.CLOUD_REALISTIC_SHADOWLIGHT_SAMPLES_REFLECTION=反射中云的光照采样数
+value.CLOUD_REALISTIC_SHADOWLIGHT_SAMPLES_REFLECTION.0=跟随主设置
+option.CLOUD_REALISTIC_OCTAVES_REFLECTION=反射中云的噪声层数
+value.CLOUD_REALISTIC_OCTAVES_REFLECTION.-1=跟随主设置
+option.CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES_REFLECTION=反射中云的光照噪声层数
+value.CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES_REFLECTION.-1=跟随主设置
+option.OVERWORLD_STARS=主世界星空
+option.OVERWORLD_STARS.comment=主世界夜空和镜面反射中的星星, 随太阳轨迹旋转. 星星数量跟随末地星系数量设置
+option.OVERWORLD_STARS_BRIGHTNESS=主世界星星亮度
+option.SKY_BRIGHTNESS=天空亮度
+option.SKY_BRIGHTNESS.comment=只影响天空散射的倍率, 与阳光亮度分开调整
+option.ATMOSPHERE_RAYLEIGH_HEIGHT=瑞利散射标高
+option.ATMOSPHERE_RAYLEIGH_HEIGHT.comment=实验性. 太阳透射率使用以原版数值预计算的表, 大幅修改时结果不完全自洽
+option.ATMOSPHERE_RAYLEIGH_R=瑞利散射 R
+option.ATMOSPHERE_RAYLEIGH_R.comment=实验性. 单位 1e-6 / 米. 原版: 5.2 / 12.1 / 29.6
+option.ATMOSPHERE_RAYLEIGH_G=瑞利散射 G
+option.ATMOSPHERE_RAYLEIGH_B=瑞利散射 B
+option.ATMOSPHERE_OZONE_R=臭氧吸收 R
+option.ATMOSPHERE_OZONE_R.comment=实验性. 单位 1e-6 / 米. 原版: 2.1 / 5.0 / 0.2
+option.ATMOSPHERE_OZONE_G=臭氧吸收 G
+option.ATMOSPHERE_OZONE_B=臭氧吸收 B
+option.END_LIGHT_COLOR_R=末地光色 R
+option.END_LIGHT_COLOR_R.comment=末地闪光与末地雾的光色. 原版: 0.5 / 0.2 / 0.8
+option.END_LIGHT_COLOR_G=末地光色 G
+option.END_LIGHT_COLOR_B=末地光色 B
+option.WATER_WAVE_REGION_STRENGTH=水浪区域变化
+option.WATER_WAVE_REGION_STRENGTH.comment=水面一些区域更平静, 一些区域浪更大. 只影响水面法线. 0 = 原版
+option.RAIN_PUDDLE_ENTITY=实体雨天潮湿
+option.RAIN_PUDDLE_ENTITY.comment=让实体和手也受雨天水渍影响
+value.RAIN_PUDDLE_ENTITY.0=关闭
+value.RAIN_PUDDLE_ENTITY.1=开启
+value.AGX_LOOK.3=自定义
+option.AGX_CUSTOM_SATURATION=饱和度
+option.AGX_CUSTOM_SATURATION.comment=仅在色调映射曲线为 AgX 且 AgX 风格为自定义时生效
+option.AGX_CUSTOM_SLOPE_R=斜率 R
+option.AGX_CUSTOM_SLOPE_R.comment=ASC CDL: 输出 = (输入 × 斜率 + 偏移) ^ 幂. 仅在 AgX 风格为自定义时生效
+option.AGX_CUSTOM_SLOPE_G=斜率 G
+option.AGX_CUSTOM_SLOPE_B=斜率 B
+option.AGX_CUSTOM_OFFSET_R=偏移 R
+option.AGX_CUSTOM_OFFSET_G=偏移 G
+option.AGX_CUSTOM_OFFSET_B=偏移 B
+option.AGX_CUSTOM_POWER_R=幂 R
+option.AGX_CUSTOM_POWER_R.comment=小于 1 提亮中间调, 大于 1 压暗中间调
+option.AGX_CUSTOM_POWER_G=幂 G
+option.AGX_CUSTOM_POWER_B=幂 B

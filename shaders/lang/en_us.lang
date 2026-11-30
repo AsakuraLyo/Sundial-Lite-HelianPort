@@ -425,3 +425,78 @@ option.UNDERGROUND_MODE=Underground mode
 option.UNDERGROUND_MODE.comment=Disable all sky and sunlight rendering. Always enabled in nether and the end (if there is no end flash)
 option.SHADOW_DISTORTION_FIX=Shadow distortion fix
 option.SHADOW_DISTORTION_FIX.comment=Fix depth difference caused by rasterizer in distorted shadow mapping. Partially fix shadow issue on huge faces. Affects performance.
+
+# [Helian-MMCO port]
+screen.HelianPort=Helian-MMCO port
+screen.HelianPort.comment=Features ported from Helian-MMCO (Sundial Lite edit by MoAoXnX). Every default here matches upstream Sundial Lite.
+screen.HP_Lighting=Held light & sunshower
+screen.HP_Fog=Fog scattering
+screen.HP_Cloud=Cloud lighting & reflection quality
+screen.HP_Sky=Stars & atmosphere
+screen.HP_Water=Water & wetness
+screen.HP_Grading=AgX custom grading
+option.HELD_LIGHT_POINT=Held point lights
+option.HELD_LIGHT_POINT.comment=Main hand and off hand light sources become point lights next to the camera, replacing the held light lightmap boost on solid surfaces. Iris only.
+option.HELD_LIGHT_RANGE=Held light range
+option.HELD_LIGHT_SHADOW=Held light shadows
+option.HELD_LIGHT_SHADOW.comment=Screen space shadows for held point lights. The hand holding the light casts no shadow, the other hand does.
+option.HELD_LIGHT_SHADOW_SAMPLES=Held light shadow samples
+option.SUNSHOWER_STRENGTH=Sunshower
+option.SUNSHOWER_STRENGTH.comment=Fraction of direct sunlight kept while it rains. 0 = upstream.
+option.VOLUMETRIC_FOG_MIE_STRENGTH=Fog forward scattering
+option.VOLUMETRIC_FOG_MIE_STRENGTH.comment=Mie phase function for volumetric fog: brighter when looking towards the sun, darker away from it. 0 = upstream isotropic fog.
+option.VOLUMETRIC_FOG_MIE_G=Fog scattering anisotropy
+option.SUNSET_FOG_BLOOM_STRENGTH=Sunset fog bloom
+option.SUNSET_FOG_BLOOM_STRENGTH.comment=Distant bloom haze around sunrise and sunset. Scaled by how much sky the player can see, so caves stay clear. 0 = off.
+option.CLOUD_SUNLIGHT_STRENGTH=Cloud sunlight strength
+option.CLOUD_MIE_STRENGTH=Cloud forward scattering
+option.CLOUD_MIE_STRENGTH.comment=Mie phase function for blocky, realistic and plane clouds: silver lining towards the sun. 0 = upstream.
+option.CLOUD_MIE_G=Cloud scattering anisotropy
+option.CLOUD_REALISTIC_HQ_SAMPLES_REFLECTION=Reflection cloud samples
+option.CLOUD_REALISTIC_HQ_SAMPLES_REFLECTION.comment=Realistic cloud quality used only inside reflections. Lower values save performance.
+value.CLOUD_REALISTIC_HQ_SAMPLES_REFLECTION.0=Same as main
+option.CLOUD_REALISTIC_SHADOWLIGHT_SAMPLES_REFLECTION=Reflection cloud light samples
+value.CLOUD_REALISTIC_SHADOWLIGHT_SAMPLES_REFLECTION.0=Same as main
+option.CLOUD_REALISTIC_OCTAVES_REFLECTION=Reflection cloud octaves
+value.CLOUD_REALISTIC_OCTAVES_REFLECTION.-1=Same as main
+option.CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES_REFLECTION=Reflection cloud light octaves
+value.CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES_REFLECTION.-1=Same as main
+option.OVERWORLD_STARS=Overworld stars
+option.OVERWORLD_STARS.comment=Stars in the overworld night sky and in mirror-like reflections, rotating with the sun path. Star count follows End galaxy amount.
+option.OVERWORLD_STARS_BRIGHTNESS=Overworld star brightness
+option.SKY_BRIGHTNESS=Sky brightness
+option.SKY_BRIGHTNESS.comment=Multiplier for sky scattering only, separate from sunlight brightness.
+option.ATMOSPHERE_RAYLEIGH_HEIGHT=Rayleigh scale height
+option.ATMOSPHERE_RAYLEIGH_HEIGHT.comment=Experimental. Sun transmittance uses a precomputed table with upstream values, so large changes are not fully consistent.
+option.ATMOSPHERE_RAYLEIGH_R=Rayleigh scattering R
+option.ATMOSPHERE_RAYLEIGH_R.comment=Experimental. Unit 1e-6 / m. Upstream: 5.2 / 12.1 / 29.6.
+option.ATMOSPHERE_RAYLEIGH_G=Rayleigh scattering G
+option.ATMOSPHERE_RAYLEIGH_B=Rayleigh scattering B
+option.ATMOSPHERE_OZONE_R=Ozone absorption R
+option.ATMOSPHERE_OZONE_R.comment=Experimental. Unit 1e-6 / m. Upstream: 2.1 / 5.0 / 0.2.
+option.ATMOSPHERE_OZONE_G=Ozone absorption G
+option.ATMOSPHERE_OZONE_B=Ozone absorption B
+option.END_LIGHT_COLOR_R=End light color R
+option.END_LIGHT_COLOR_R.comment=Color of the End flash and End fog light. Upstream: 0.5 / 0.2 / 0.8.
+option.END_LIGHT_COLOR_G=End light color G
+option.END_LIGHT_COLOR_B=End light color B
+option.WATER_WAVE_REGION_STRENGTH=Wave region variation
+option.WATER_WAVE_REGION_STRENGTH.comment=Some areas of the water get calmer, others rougher. Affects wave normals only. 0 = upstream.
+option.RAIN_PUDDLE_ENTITY=Entity rain wetness
+option.RAIN_PUDDLE_ENTITY.comment=Apply rain puddle wetness to entities and the hand.
+value.RAIN_PUDDLE_ENTITY.0=Off
+value.RAIN_PUDDLE_ENTITY.1=On
+value.AGX_LOOK.3=Custom
+option.AGX_CUSTOM_SATURATION=Saturation
+option.AGX_CUSTOM_SATURATION.comment=Only used when Tonemapping is AgX and AgX look is Custom.
+option.AGX_CUSTOM_SLOPE_R=Slope R
+option.AGX_CUSTOM_SLOPE_R.comment=ASC CDL: out = (in * slope + offset) ^ power. Only used with AgX look Custom.
+option.AGX_CUSTOM_SLOPE_G=Slope G
+option.AGX_CUSTOM_SLOPE_B=Slope B
+option.AGX_CUSTOM_OFFSET_R=Offset R
+option.AGX_CUSTOM_OFFSET_G=Offset G
+option.AGX_CUSTOM_OFFSET_B=Offset B
+option.AGX_CUSTOM_POWER_R=Power R
+option.AGX_CUSTOM_POWER_R.comment=Below 1 brightens midtones, above 1 darkens them.
+option.AGX_CUSTOM_POWER_G=Power G
+option.AGX_CUSTOM_POWER_B=Power B
