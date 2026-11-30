@@ -588,3 +588,7 @@ option.SUN_SSS_GLOW.comment=朝太阳看时, 树叶和草等次表面散射材�
 option.SUN_SSS_POWER=逆光光晕集中度
 option.VANILLA_STARS=原版星星
 option.VANILLA_STARS.comment=显示原版的星星. Helian-MMCO 关闭原版星星, 改用主世界星空
+option.ATMOSPHERE_LUT_HELIAN=Helian 大气数据
+option.ATMOSPHERE_LUT_HELIAN.comment=使用 Helian-MMCO 重新生成的大气透射率表和阳光颜色系数(去掉臭氧吸收), 影响阳光颜色以及天空和远处大气的色调. 关闭 = 原版
+option.SUN_SPECULAR_ROUGH=阳光高光粗糙度偏移
+option.SUN_SPECULAR_ROUGH.comment=让阳光的镜面高光更宽更柔和. Helian 为 0.03, 原版为 0

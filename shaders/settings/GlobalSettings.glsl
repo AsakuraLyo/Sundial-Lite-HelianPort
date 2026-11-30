@@ -229,3 +229,11 @@ const vec3 moonlightTint = vec3(MOONLIGHT_TINT_R, MOONLIGHT_TINT_G, MOONLIGHT_TI
     #define CLOUD_WIND_DIRECTION vec3(50.0, 0.0, 25.0)
     #define CLOUD_OCTAVE_SIGN -1.0
 #endif
+
+// [Helian look] Helian-MMCO ships its own regenerated atmosphere transmittance LUT (sun color and distant atmosphere tint).
+// On = Helian's LUT (matches Helian's scattering coefficients), off = upstream LUT
+#define ATMOSPHERE_LUT_HELIAN
+#ifdef ATMOSPHERE_LUT_HELIAN
+    // Referenced here so loaders list it as a toggle; it is used by shaders.properties to pick the LUT file
+#endif
+#define SUN_SPECULAR_ROUGH 0.03 // [0.0 0.01 0.02 0.03 0.04 0.05 0.06 0.07 0.08 0.09 0.1 0.15 0.2 0.3]

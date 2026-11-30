@@ -546,3 +546,7 @@ option.SUN_SSS_GLOW.comment=Subsurface scattering materials such as leaves and g
 option.SUN_SSS_POWER=Backlit glow focus
 option.VANILLA_STARS=Vanilla stars
 option.VANILLA_STARS.comment=Show vanilla stars. Helian-MMCO hides them and uses overworld stars instead.
+option.ATMOSPHERE_LUT_HELIAN=Helian atmosphere data
+option.ATMOSPHERE_LUT_HELIAN.comment=Use Helian-MMCO's regenerated atmosphere transmittance LUT and sun color coefficients (no ozone absorption). Changes sunlight color and the tint of the sky and distant atmosphere. Off = upstream.
+option.SUN_SPECULAR_ROUGH=Sun specular roughness offset
+option.SUN_SPECULAR_ROUGH.comment=Makes sun highlights wider and softer. Helian 0.03, upstream 0.
