@@ -38,7 +38,14 @@ const int colortex18Format = RGBA16;
 */
 
 const bool colortex1Clear = false;
-const bool colortex2Clear = false;
+#ifdef HELD_ITEM_GLOW_FIX
+    // [HeldGlowFix] Clear the gbuffer material every frame. The sky never writes colortex2, so without a clear sky pixels keep
+    // stale data and a held glow layer covering the sky could not be told apart from leftovers of earlier frames.
+    const bool colortex2Clear = true;
+    const vec4 colortex2ClearColor = vec4(0.0);
+#else
+    const bool colortex2Clear = false;
+#endif
 const bool colortex3Clear = false;
 const bool colortex5Clear = false;
 const bool colortex6Clear = false;
