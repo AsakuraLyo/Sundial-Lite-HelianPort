@@ -21,6 +21,7 @@ uniform vec2 texelSize;
 uniform vec2 screenSize;
 uniform vec3 fogColor;
 uniform vec3 sunDirection;
+uniform int worldTime; // [Helian-MMCO port] overworld star rotation
 uniform vec3 sunlightColor;
 uniform vec3 cameraPosition;
 uniform vec3 cameraMovement;

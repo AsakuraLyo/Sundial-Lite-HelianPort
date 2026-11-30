@@ -160,3 +160,13 @@
 
 // [Helian-MMCO port] Sunshower: fraction of direct sunlight kept during rain. 0.0 = upstream
 #define SUNSHOWER_STRENGTH 0.00 // [0.00 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60 0.65 0.70 0.75 0.80 0.85 0.90 0.95 1.00]
+
+// [Helian-MMCO port] Rain puddle wetness on entities and the hand. 0 = upstream
+#define RAIN_PUDDLE_ENTITY 0 // [0 1]
+
+// [Helian-MMCO port] Moved here from Composite13.frag (same option, same default) so overworld stars can follow the sun path
+const float sunPathRotation = -40.0; // [-90.0 -85.0 -80.0 -75.0 -70.0 -65.0 -60.0 -55.0 -50.0 -45.0 -40.0 -35.0 -30.0 -25.0 -20.0 -15.0 -10.0 -5.0 0.0 5.0 10.0 15.0 20.0 25.0 30.0 35.0 40.0 45.0 50.0 55.0 60.0 65.0 70.0 75.0 80.0 85.0 90.0]
+
+// [Helian-MMCO port] Stars in the overworld night sky, rotating with the sun path. Off = upstream
+// #define OVERWORLD_STARS
+#define OVERWORLD_STARS_BRIGHTNESS 1.0 // [0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.2 1.4 1.6 1.8 2.0 2.5 3.0 4.0 5.0]

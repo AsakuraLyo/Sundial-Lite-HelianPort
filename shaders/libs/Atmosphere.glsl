@@ -348,3 +348,13 @@ vec3 endFogTotal(vec3 targetColor, float endDepth) {
     targetColor += endFogScattering(endDepth);
     return targetColor;
 }
+
+// [Helian-MMCO port] Atmosphere transmittance towards a sky direction, used to dim overworld stars near the horizon
+vec3 atmosphereStarTransmittance(vec3 worldPos, vec3 worldDir) {
+    vec3 originPos = worldPos;
+    originPos.y += max(cameraPosition.y + WORLD_BASIC_HEIGHT + earthRadius, 300.0 + earthRadius);
+    float originHeight2 = dot(originPos, originPos);
+    float originHeightInv = inversesqrt(originHeight2);
+    float originHeight = originHeight2 * originHeightInv;
+    return atmosphereAbsorptionLUT(originHeight, dot(worldDir, originPos) * originHeightInv);
+}

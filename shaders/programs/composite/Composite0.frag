@@ -31,6 +31,11 @@ in vec3 skyColorUp;
 #include "/libs/Cloud.glsl"
 #include "/libs/GbufferData.glsl"
 
+#if defined OVERWORLD_STARS && defined SHADOW_AND_SKY
+    // [Helian-MMCO port] overworld stars
+    #include "/libs/Galaxy.glsl"
+#endif
+
 void main() {
     ivec2 texel = ivec2(gl_FragCoord.st);
 
@@ -63,6 +68,12 @@ void main() {
     else {
         backDepth = 0.0;
         solidColor.rgb = singleAtmosphereScattering(solidColor.rgb, gbufferModelViewInverse[3].xyz, worldDir, sunDirection, intersectionData, skyColorUp, 30.0, backColor);
+        #if defined OVERWORLD_STARS && defined SHADOW_AND_SKY
+            // [Helian-MMCO port] Stars fade out as the sky gets bright and near the horizon
+            float starVisibility = 1.0 - smoothstep(0.05, 0.6, dot(solidColor.rgb, vec3(0.3333)));
+            vec3 starTransmittance = atmosphereStarTransmittance(gbufferModelViewInverse[3].xyz, worldDir);
+            solidColor.rgb += endStars(worldDir) * OVERWORLD_STARS_BRIGHTNESS * starVisibility * starTransmittance;
+        #endif
         #ifdef PLANE_CLOUD
             planeCloud = planeClouds(gbufferModelViewInverse[3].xyz, worldDir, sunDirection, skyColorUp, intersectionData.xyz);
         #endif

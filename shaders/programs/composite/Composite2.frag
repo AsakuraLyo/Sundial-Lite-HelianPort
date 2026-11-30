@@ -47,7 +47,7 @@ in vec2 texcoord;
 #include "/libs/Cloud.glsl"
 #include "/libs/GbufferData.glsl"
 
-#ifdef THE_END
+#if defined THE_END || (defined OVERWORLD_STARS && defined SHADOW_AND_SKY)
     #include "/libs/Galaxy.glsl"
 #endif
 
@@ -276,6 +276,12 @@ vec4 reflection(GbufferData gbufferData, float depth, vec3 f0, vec3 f82, float f
                 vec4 intersectionData = planetIntersectionData(worldPos, rayDir);
                 vec3 atmosphere;
                 reflectionColor.rgb = singleAtmosphereScattering(reflectionColor.rgb, worldPos, rayDir, sunDirection, intersectionData, skyColorUp, 30.0, atmosphere);
+                #ifdef OVERWORLD_STARS
+                    // [Helian-MMCO port] Stars only show up in near-mirror reflections
+                    float starVisibility = 1.0 - smoothstep(0.05, 0.6, dot(reflectionColor.rgb, vec3(0.3333)));
+                    vec3 starTransmittance = atmosphereStarTransmittance(worldPos, rayDir);
+                    reflectionColor.rgb += endStars(rayDir) * OVERWORLD_STARS_BRIGHTNESS * starVisibility * starTransmittance * exp2(50.0 * (gbufferData.smoothness - 1.0));
+                #endif
                 vec4 planeCloud = vec4(0.0);
                 #ifdef PLANE_CLOUD
                     planeCloud = planeClouds(worldPos, rayDir, sunDirection, skyColorUp, intersectionData.xyz);
