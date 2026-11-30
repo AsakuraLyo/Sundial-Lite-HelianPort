@@ -24,6 +24,8 @@ layout(location = 1) out vec4 texBuffer4;
 in vec2 texcoord;
 
 #define CLOUD_IN_REFLECTION
+// [Helian-MMCO port] Internal marker for reflection-only cloud quality (valued define, so it is not parsed as a user option)
+#define CLOUD_REFLECTION_PASS 1
 // #define SCREEN_SPACE_REFLECTION_EDGE_FADE
 #define SCREEN_SPACE_REFLECTION_STEP 16 // [2 3 4 5 6 7 8 10 12 14 16 20 24 28 32]
 #define SCREEN_SPACE_REFLECTION_REFINEMENTS 5 // [1 2 3 4 5 6 8 10]

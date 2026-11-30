@@ -10,6 +10,34 @@ const float cloudBottomHeight = earthRadius + CLOUD_REALISTIC_HEIGHT + 500.0;
 const float cloudTopHeight = earthRadius + CLOUD_REALISTIC_HEIGHT + CLOUD_REALISTIC_THICKNESS + 500.0;
 const float cloudCenterHeight = earthRadius + CLOUD_REALISTIC_HEIGHT + CLOUD_REALISTIC_CENTER_THICKNESS + 500.0;
 
+// [Helian-MMCO port] Separate realistic cloud quality for the reflection pass
+#if defined CLOUD_REFLECTION_PASS && CLOUD_REALISTIC_HQ_SAMPLES_REFLECTION > 0
+    #define CLOUD_RT_HQ_SAMPLES CLOUD_REALISTIC_HQ_SAMPLES_REFLECTION
+#else
+    #define CLOUD_RT_HQ_SAMPLES CLOUD_REALISTIC_HQ_SAMPLES
+#endif
+#if defined CLOUD_REFLECTION_PASS && CLOUD_REALISTIC_SHADOWLIGHT_SAMPLES_REFLECTION > 0
+    #define CLOUD_RT_SHADOWLIGHT_SAMPLES CLOUD_REALISTIC_SHADOWLIGHT_SAMPLES_REFLECTION
+#else
+    #define CLOUD_RT_SHADOWLIGHT_SAMPLES CLOUD_REALISTIC_SHADOWLIGHT_SAMPLES
+#endif
+#if defined CLOUD_REFLECTION_PASS && CLOUD_REALISTIC_OCTAVES_REFLECTION >= 0
+    #define CLOUD_RT_OCTAVES CLOUD_REALISTIC_OCTAVES_REFLECTION
+#else
+    #define CLOUD_RT_OCTAVES CLOUD_REALISTIC_OCTAVES
+#endif
+#if defined CLOUD_REFLECTION_PASS && CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES_REFLECTION >= 0
+    #define CLOUD_RT_SHADOWLIGHT_OCTAVES CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES_REFLECTION
+#else
+    #define CLOUD_RT_SHADOWLIGHT_OCTAVES CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES
+#endif
+
+// [Helian-MMCO port] Mie forward scattering weight, normalized to 90 degrees. 1.0 when CLOUD_MIE_STRENGTH is 0
+float cloudMieWeight(float cosAngle) {
+    const float g2 = CLOUD_MIE_G * CLOUD_MIE_G;
+    return mix(1.0, miePhase(cosAngle, CLOUD_MIE_G, g2) / miePhase(0.0, CLOUD_MIE_G, g2), CLOUD_MIE_STRENGTH);
+}
+
 float blockyCloudDensity(ivec2 cloudTexel) {
     return step(1.0 - CLOUD_BLOCKY_AMOUNT, texelFetch(noisetex, cloudTexel, 0).z);
 }
@@ -94,7 +122,8 @@ vec4 blockyCloud(vec3 baseColor, vec3 atmosphere, vec3 worldPos, vec3 worldDir, 
                 cloudTexel = (cloudTexel + nextVoxel.xz * dirSigned.xz) & 63;
             }
 
-            vec3 cloudColor = sunColor * 10.0 * (1.1 - sqrt(weatherStrength)) * exp(-sqrt(shadowOpticalDepth) * 3.0) * SUNLIGHT_BRIGHTNESS;
+            vec3 cloudColor = sunColor * CLOUD_SUNLIGHT_STRENGTH * (1.1 - sqrt(weatherStrength)) * exp(-sqrt(shadowOpticalDepth) * 3.0) * SUNLIGHT_BRIGHTNESS;
+            cloudColor *= cloudMieWeight(dot(worldDir, shadowDir));
             cloudColor += mix(skyColorUp, atmosphere, vec3(pow2(clamp(worldDir.y, 0.0, 1.0)))) * exp(-0.5 * (1.0 - cloudPos.y) * (1.0 - cloudNormal.y));
 
             float cloudDistance = length(cloudOffset);
@@ -162,33 +191,33 @@ float atmosphereAbsorptionGround(float RdotP, float cloudDistance) {
     return absorption;
 }
 
-const float cloudDensityWeights = (1.0 - pow(CLOUD_REALISTIC_OCTAVE_FADE, CLOUD_REALISTIC_OCTAVES + 1.0)) / ((1.0 - CLOUD_REALISTIC_OCTAVE_FADE) * CLOUD_REALISTIC_HARDNESS * 10.0);
-const float cloudShadowDensityWeights = (1.0 - pow(CLOUD_REALISTIC_OCTAVE_FADE, CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES + 1.0)) / ((1.0 - CLOUD_REALISTIC_OCTAVE_FADE) * CLOUD_REALISTIC_HARDNESS * 10.0);
+const float cloudDensityWeights = (1.0 - pow(CLOUD_REALISTIC_OCTAVE_FADE, CLOUD_RT_OCTAVES + 1.0)) / ((1.0 - CLOUD_REALISTIC_OCTAVE_FADE) * CLOUD_REALISTIC_HARDNESS * 10.0);
+const float cloudShadowDensityWeights = (1.0 - pow(CLOUD_REALISTIC_OCTAVE_FADE, CLOUD_RT_SHADOWLIGHT_OCTAVES + 1.0)) / ((1.0 - CLOUD_REALISTIC_OCTAVE_FADE) * CLOUD_REALISTIC_HARDNESS * 10.0);
 
-vec4 sampleRealisticCloud(vec3 cloudPos, vec3 sunDir, vec3 atmosphere, float noise) {
+vec4 sampleRealisticCloud(vec3 cloudPos, vec3 sunDir, vec3 atmosphere, float noise, float sunPhase, float moonPhase) {
     vec3 relativeCloudPos = cloudPos - vec3(cameraPosition.x + CLOUD_REALISTIC_OFFSET_X, 0.0, cameraPosition.z + CLOUD_REALISTIC_OFFSET_Z);
     float cloudDistance2 = dot(relativeCloudPos, relativeCloudPos);
     float cloudDistance = inversesqrt(cloudDistance2);
     vec3 wind = -CLOUD_REALISTIC_OCTAVE_SCALE * frameTimeCounter * CLOUD_SPEED * vec3(50.0, 0.0, 25.0);
     vec4 result = vec4(0.0);
-    result.w = realisticCloudDensity(cloudPos, wind, cloudDistance2 * cloudDistance, CLOUD_REALISTIC_OCTAVES, cloudDensityWeights);
+    result.w = realisticCloudDensity(cloudPos, wind, cloudDistance2 * cloudDistance, CLOUD_RT_OCTAVES, cloudDensityWeights);
     if (result.w > 1e-5) {
         float RdotP = 2.0 * dot(sunDir, relativeCloudPos);
         float sunlightOpticalDepth = 0.0;
         float moonlightOpticalDepth = 0.0;
         float stepSize = CLOUD_REALISTIC_SHADOW_LIGHT_STEP_SIZE * 0.5 + CLOUD_REALISTIC_SHADOW_LIGHT_STEP_SIZE * noise;
         float stepLength = 0.0;
-        for (int i = 0; i < CLOUD_REALISTIC_SHADOWLIGHT_SAMPLES; i++) {
+        for (int i = 0; i < CLOUD_RT_SHADOWLIGHT_SAMPLES; i++) {
             stepLength += stepSize;
             vec3 sunlightSamplePos = cloudPos + sunDir * stepLength;
             sunlightOpticalDepth += realisticCloudDensity(
                 sunlightSamplePos, wind, sqrt(cloudDistance2 + stepLength * (RdotP + stepLength)),
-                CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES, cloudShadowDensityWeights
+                CLOUD_RT_SHADOWLIGHT_OCTAVES, cloudShadowDensityWeights
             ) * stepSize;
             vec3 moonlightSamplePos = cloudPos - sunDir * stepLength;
             moonlightOpticalDepth += realisticCloudDensity(
                 moonlightSamplePos, wind, sqrt(cloudDistance2 + stepLength * (-RdotP + stepLength)),
-                CLOUD_REALISTIC_SHADOWLIGHT_OCTAVES, cloudShadowDensityWeights
+                CLOUD_RT_SHADOWLIGHT_OCTAVES, cloudShadowDensityWeights
             ) * stepSize;
             stepSize += CLOUD_REALISTIC_SHADOW_LIGHT_STEP_SIZE;
         }
@@ -202,7 +231,7 @@ vec4 sampleRealisticCloud(vec3 cloudPos, vec3 sunDir, vec3 atmosphere, float noi
 
         sunlightStrength *= CLOUD_REALISTIC_BASIC_SHADOWLIGHT + exp2(-sqrt(sunlightOpticalDepth * CLOUD_REALISTIC_SAMPLE_DENSITY * 1.44269502 * 1.44269502));
         moonlightStrength *= CLOUD_REALISTIC_BASIC_SHADOWLIGHT + exp2(-sqrt(moonlightOpticalDepth * CLOUD_REALISTIC_SAMPLE_DENSITY * 1.44269502 * 1.44269502));
-        result.rgb += 10.0 * SUNLIGHT_BRIGHTNESS * (sunlightStrength + moonlightStrength * nightBrightness);
+        result.rgb += CLOUD_SUNLIGHT_STRENGTH * SUNLIGHT_BRIGHTNESS * (sunlightStrength * sunPhase + moonlightStrength * moonPhase * nightBrightness);
 
         float cloudHeight = -clamp(1.0 + (earthRadius + CLOUD_REALISTIC_HEIGHT + 500.0) / CLOUD_REALISTIC_CENTER_THICKNESS - cloudDistance / CLOUD_REALISTIC_CENTER_THICKNESS, 0.0, 1.0) +
             clamp(
@@ -255,8 +284,11 @@ vec4 realisticCloud(
     vec4 result = vec4(baseColor, 0.0);
     cloudDepth = -1.0;
     if (hit) {
+        float sunCosAngle = dot(worldDir, sunDir);
+        float sunPhase = cloudMieWeight(sunCosAngle);
+        float moonPhase = cloudMieWeight(-sunCosAngle);
         float cloudTransmittance = 1.0;
-        float stepSize = (endIntersection - startIntersection) / (CLOUD_REALISTIC_HQ_SAMPLES + 1.0);
+        float stepSize = (endIntersection - startIntersection) / (CLOUD_RT_HQ_SAMPLES + 1.0);
         float startNoise = stepSize * bayer64Temporal(gl_FragCoord.xy);
         float stepTransmittance = -stepSize * CLOUD_REALISTIC_SAMPLE_DENSITY * 1.44269502;
         cloudPos += worldDir * (startIntersection + startNoise);
@@ -267,8 +299,8 @@ vec4 realisticCloud(
         vec3 cloudColor = vec3(0.0);
         cloudDepth = startIntersection + startNoise;
         NoiseGenerator noiseGenerator = initNoiseGenerator(uvec2(gl_FragCoord.st), uint(frameCounter));
-        for (int i = 0; i < CLOUD_REALISTIC_HQ_SAMPLES; i++) {
-            vec4 sampleCloud = sampleRealisticCloud(cloudPos, sunDir, (skyColorUp + atmosphere) * vec3(0.5) / PI, nextFloat(noiseGenerator));
+        for (int i = 0; i < CLOUD_RT_HQ_SAMPLES; i++) {
+            vec4 sampleCloud = sampleRealisticCloud(cloudPos, sunDir, (skyColorUp + atmosphere) * vec3(0.5) / PI, nextFloat(noiseGenerator), sunPhase, moonPhase);
             float sampleTransmittance = exp2(sampleCloud.w * stepTransmittance) * cloudTransmittance;
             cloudColor += (cloudTransmittance - sampleTransmittance) * sampleCloud.rgb;
             cloudTransmittance = sampleTransmittance;
@@ -470,7 +502,10 @@ vec4 planeClouds(vec3 worldPos, vec3 worldDir, vec3 sunDirection, vec3 skyColorU
             sunlightStrength *= atmosphereAbsorptionGround(LdotP, cloudHeight);
             moonlightStrength *= atmosphereAbsorptionGround(-LdotP, cloudHeight);
 
-            vec3 cloudColor = 10.0 * (sunlightStrength + moonlightStrength * nightBrightness) * SUNLIGHT_BRIGHTNESS;
+            float sunCosAngle = dot(worldDir, sunDirection);
+            float sunPhase = cloudMieWeight(sunCosAngle);
+            float moonPhase = cloudMieWeight(-sunCosAngle);
+            vec3 cloudColor = CLOUD_SUNLIGHT_STRENGTH * (sunlightStrength * sunPhase + moonlightStrength * moonPhase * nightBrightness) * SUNLIGHT_BRIGHTNESS;
             result = vec4(cloudColor, cloudDensity * cloudDensity);
         }
     }

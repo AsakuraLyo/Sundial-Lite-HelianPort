@@ -50,6 +50,9 @@ in vec2 texcoord;
     #define VOLUMETRIC_FOG_OCTAVES 4 // [1 2 3 4 5 6 7 8 9 10]
     #define VOLUMETRIC_FOG_OCTAVE_SCALE 2.8 // [2.0 2.1 2.2 2.3 2.4 2.5 2.55 2.6 2.65 2.7 2.75 2.8 2.85 2.9 2.95 3.0 3.1 3.2 3.3 3.4 3.5 3.6 3.7 3.8 3.9 4.0]
     #define VOLUMETRIC_FOG_OCTAVE_FADE 0.45 // [0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
+    // [Helian-MMCO port] Mie forward scattering for volumetric fog. 0.0 = upstream isotropic fog.
+    #define VOLUMETRIC_FOG_MIE_STRENGTH 0.0 // [0.0 0.02 0.04 0.06 0.08 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.6 0.7 0.8 0.9 1.0]
+    #define VOLUMETRIC_FOG_MIE_G 0.7 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.76 0.8 0.85 0.9 0.95]
 
 #include "/settings/CloudSettings.glsl"
 #include "/settings/GlobalSettings.glsl"
@@ -280,6 +283,11 @@ void main() {
                     (skyColorUp * 0.8 + sunColor * 2.0 * SUNLIGHT_BRIGHTNESS * (1.0 - (0.75 + 0.25 * float(CLOUD_TYPE != 2)) * weatherStrength)) *
                     (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength) * eyeBrightnessSmooth.y / 1000.0;
                 stepLength *= -0.01 * 1.44269502 / max(1e-5, basicWeight);
+                #if defined VOLUMETRIC_FOG && defined SHADOW_AND_SKY
+                    // [Helian-MMCO port] Normalized to 90 degrees so side-on fog keeps upstream brightness
+                    const float fogMieG2 = VOLUMETRIC_FOG_MIE_G * VOLUMETRIC_FOG_MIE_G;
+                    float fogMiePhase = mix(1.0, miePhase(LdotV, VOLUMETRIC_FOG_MIE_G, fogMieG2) / miePhase(0.0, VOLUMETRIC_FOG_MIE_G, fogMieG2), VOLUMETRIC_FOG_MIE_STRENGTH);
+                #endif
 
                 for (int i = 0; i < VL_SAMPLES; i++) {
                     vec3 singleLight = vec3(1.0);
@@ -314,7 +322,7 @@ void main() {
                     #endif
                     #if defined VOLUMETRIC_FOG && defined SHADOW_AND_SKY
                         float sampleVolumetricFogDensity = volumetricFogDensity(samplePos) * volumetricFogScattering;
-                        singleLight *= sampleVolumetricFogDensity * 5.0 + airScattering;
+                        singleLight *= sampleVolumetricFogDensity * 5.0 * fogMiePhase + airScattering;
                         singleLight += sampleVolumetricFogDensity * skyScattering;
                     #else
                         singleLight *= airScattering;
