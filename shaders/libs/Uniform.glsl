@@ -112,8 +112,11 @@ const mat2 goldenRotate = mat2(cos(2.39996323), sin(2.39996323), -sin(2.39996323
 #ifdef SETTINGS
     float nightBrightness = mix(NIGHT_BRIGHTNESS, NIGHT_VISION_BRIGHTNESS, nightVision);
     #ifdef SHADOW_AND_SKY
-        vec3 sunColor = sunlightColor * clamp(nightBrightness + clamp(sunDirection.y * 1e+5, 0.0, 1.0), 0.0, 1.0);
+        // [Helian look] Moonlight tint (1.0 = upstream)
+        float nightFactor = 1.0 - clamp(sunDirection.y * 1e+5, 0.0, 1.0);
+        vec3 sunColor = sunlightColor * clamp(nightBrightness + clamp(sunDirection.y * 1e+5, 0.0, 1.0), 0.0, 1.0) * (vec3(1.0) + (moonlightTint - vec3(1.0)) * nightFactor);
     #else
+        float nightFactor = 0.0;
         vec3 sunColor = vec3(0.0);
     #endif
 #endif

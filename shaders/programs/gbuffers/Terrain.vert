@@ -35,7 +35,7 @@ out vec3 viewPos;
 noperspective out vec4 coordRange;
 flat out int material;
 
-// #define MOD_PLANT_DETECTION
+#define MOD_PLANT_DETECTION
 
 #include "/settings/GlobalSettings.glsl"
 #include "/libs/Uniform.glsl"

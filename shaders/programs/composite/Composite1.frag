@@ -199,9 +199,8 @@ void main() {
         vec3 vanillaLight = vec3(0.0);
         #ifdef SHADOW_AND_SKY
             vanillaLight +=
-                pow2(1.0 / (0.75 - 0.75 * 0.75 / (1.0 + 0.75) * gbufferData.lightmap.y) - 1.0 / 0.75) *
-                (skyColorUp * 0.8 + sunColor * 2.0 * SUNLIGHT_BRIGHTNESS * (1.0 - (0.75 + 0.25 * float(CLOUD_TYPE != 2)) * weatherStrength)) *
-                (1.0 - gbufferData.metalness) * (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength);
+                SKY_LIGHTMAP_OVERRIDE(pow2(1.0 / (0.75 - 0.75 * 0.75 / (1.0 + 0.75) * gbufferData.lightmap.y) - 1.0 / 0.75)) *
+                AMBIENT_SKY_LIGHT(skyColorUp) * (1.0 - gbufferData.metalness); // [Helian look]
         #endif
         #ifdef IS_IRIS
             float eyeRelatedDistance = length(waterWorldPos + relativeEyePosition);
@@ -241,11 +240,9 @@ void main() {
                 if (gbufferData.materialID == MAT_GRASS) {
                     clrwlSkyNormal = vec3(0.0, 1.0, 0.0);
                 }
-                float clrwlSkyLight = pow2(1.0 / (0.75 - 0.75 * 0.75 / (1.0 + 0.75) * gbufferData.lightmap.y) - 1.0 / 0.75) *
+                float clrwlSkyLight = SKY_LIGHTMAP_OVERRIDE(pow2(1.0 / (0.75 - 0.75 * 0.75 / (1.0 + 0.75) * gbufferData.lightmap.y) - 1.0 / 0.75)) *
                     (clrwlSkyNormal.y * 0.3 + 0.6 + mix(dot(clrwlSkyNormal, sunDirection), dot(clrwlSkyNormal, shadowDirection), clamp(-sunDirection.y * 10.0, 0.0, 1.0)) * 0.2);
-                clrwlLight += clrwlSkyLight *
-                    (skyColorUp * 0.8 + sunColor * 2.0 * SUNLIGHT_BRIGHTNESS * (1.0 - (0.75 + 0.25 * float(CLOUD_TYPE != 2)) * weatherStrength)) *
-                    (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength);
+                clrwlLight += clrwlSkyLight * AMBIENT_SKY_LIGHT(skyColorUp);
             #endif
             vanillaLight = clrwlLight * (clrwlDiffuseAbsorption + clrwlDiffuseWeight / PI);
         }
@@ -269,7 +266,7 @@ void main() {
                 );
                 shadow *= clrwlDiffuseAbsorption * gbufferData.albedo.rgb * gbufferData.albedo.w * isTargetParticle + sunlightSpecular(
                     waterWorldDir, shadowDirection, worldNormal, gbufferData.smoothness * 0.995, NdotL, LdotH, f0, vec3(1.0)
-                ) * airAbsorption(11.4 * gbufferData.smoothness) * clamp(19.0 - gbufferData.smoothness * 20.0, 0.0, 1.0);
+                ) * airAbsorption(11.4 * gbufferData.smoothness) * clamp((19.0 + SUN_SPECULAR_SHIFT) - gbufferData.smoothness * (20.0 - SUN_SPECULAR_SHIFT), 0.0, 1.0);
                 shadow += subsurfaceScattering * (1.0 - gbufferData.metalness) * gbufferData.albedo.rgb * gbufferData.albedo.w * isTargetParticle;
                 #ifdef SHADOW_AND_SKY
                     #ifdef CLOUD_SHADOW

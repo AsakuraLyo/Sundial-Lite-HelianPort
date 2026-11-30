@@ -21,6 +21,9 @@ layout(location = 0) out vec4 gbufferData0;
 in vec3 color;
 
 void main() {
+    #ifndef VANILLA_STARS
+        discard; // [Helian look] Helian-MMCO drops vanilla stars
+    #endif
     if (dot(color, vec3(1.0)) < 1e-6) {
         discard;
     }

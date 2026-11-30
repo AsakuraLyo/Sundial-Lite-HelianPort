@@ -6,7 +6,7 @@
 #define WATER_WAVE_HEIGHT_LAYERS 3 // [1 2 3 4 5 6 7 8 9 10]
 #define WATER_WAVE_NORMAL_LAYERS 5 // [1 2 3 4 5 6 7 8 9 10 12 14 16 18 20]
 // [Helian-MMCO port] Large-scale variation of wave normal strength across the water surface. 0.0 = upstream
-#define WATER_WAVE_REGION_STRENGTH 0.0 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
+#define WATER_WAVE_REGION_STRENGTH 1.0 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
 
 float gerstnerApproxGeForceLegend(vec2 coord) {
     const float waveSmoothness = 1.0 - 0.7 * WATER_WAVE_STEEPNESS;

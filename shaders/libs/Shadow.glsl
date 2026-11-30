@@ -48,9 +48,9 @@ const float realShadowMapResolution = shadowMapResolution * MC_SHADOW_QUALITY;
     }
 
     #ifdef SHADOW_AND_SKY
-        float basicSunlight = (1.0 - sqrt(weatherStrength) * (1.0 - SUNSHOWER_STRENGTH)) * 9.5 * SUNLIGHT_BRIGHTNESS;
+        float basicSunlight = (1.0 - sqrt(weatherStrength) * (1.0 - SUNSHOWER_STRENGTH)) * SUNLIGHT_BASE_STRENGTH * SUNLIGHT_BRIGHTNESS; // [Helian look] upstream 9.5
     #elif defined END_FLASH
-        float basicSunlight = 9.5 * SUNLIGHT_BRIGHTNESS;
+        float basicSunlight = SUNLIGHT_BASE_STRENGTH * SUNLIGHT_BRIGHTNESS;
     #else
         float basicSunlight = 0.0;
     #endif
@@ -60,7 +60,7 @@ const float realShadowMapResolution = shadowMapResolution * MC_SHADOW_QUALITY;
         float skyLight, inout vec3 shadow, inout vec3 subsurfaceScattering
     ) {
         subsurfaceScattering *= clamp(SUBSURFACE_SCATTERING_STRENGTH * 1e+10, 0.0, 1.0);
-        if (weatherStrength < 0.999) {
+        if (weatherStrength < SSS_WEATHER_CUTOFF) { // [Helian look] Helian keeps SSS shadows in heavy rain
             vec3 sssShadowCoord = worldPosToShadowCoordNoDistort(worldPos);
             float normalFactor = clamp(pow(NdotL, pow2(1.0 - min(0.3, smoothness))), 0.0, 1.0);
             worldPos += geoNormal * ((length(worldPos) * 2e-3 + 2e-2) * (1.0 + sqrt(1.0 - NdotL))) * 4096.0 / realShadowMapResolution;

@@ -428,7 +428,7 @@ option.SHADOW_DISTORTION_FIX.comment=Fix depth difference caused by rasterizer i
 
 # [Helian-MMCO port]
 screen.HelianPort=Helian-MMCO port
-screen.HelianPort.comment=Features ported from Helian-MMCO (Sundial Lite edit by MoAoXnX). Every default here matches upstream Sundial Lite.
+screen.HelianPort.comment=Features ported from Helian-MMCO (Sundial Lite edit by MoAoXnX). Defaults follow Helian-MMCO 1.3.18; pick the Sundial profile on the main screen for upstream values.
 screen.HP_Lighting=Held light & sunshower
 screen.HP_Fog=Fog scattering
 screen.HP_Cloud=Cloud lighting & reflection quality
@@ -508,3 +508,41 @@ option.DEBUG_PROGRAM_COLORS=Debug: program colors
 option.DEBUG_PROGRAM_COLORS.comment=Paint objects by the program that drew them. Red=solid hand, magenta=translucent hand, blue=entities, cyan=glowing entities, yellow=emissive layers (spider eyes), orange=beacon beam, white=particles, brown=block entities, green=Colorwheel, purple=glint/overlays, gray=other. Turn off for normal play.
 option.TRANSLUCENT_ENTITY_FIX=Translucent entity fix
 option.TRANSLUCENT_ENTITY_FIX.comment=Translucent entities and block entities such as player heads are drawn after deferred lighting and upstream treats them as stained glass, so they look semi-black and see-through. Light them as normal surfaces instead.
+
+# [Helian look]
+profile.HelianMMCO=Helian-MMCO
+profile.HelianMMCO.comment=Default. Same overall look as Helian-MMCO 1.3.18.
+profile.Sundial=Sundial original
+profile.Sundial.comment=Every option changed by this pack back to upstream Sundial Lite values. Fix toggles stay on.
+screen.HP_Look=Helian lighting style
+option.HELIAN_LIGHTING=Helian lighting style
+option.HELIAN_LIGHTING.comment=Use Helian-MMCO's formulas for ambient light, atmospheric / snow / water fog, morning volumetric light curve, volumetric fog brightness, cloud noise direction, rain bloom blending and subsurface scattering in rain. Off = upstream Sundial formulas.
+option.ENVIRONMENT_DARKNESS=Environment darkness
+option.ENVIRONMENT_DARKNESS.comment=How much the sunlit part of ambient light is reduced. Only with Helian lighting style.
+option.SKY_LIGHT_OVERRIDE=Sky light override
+option.SKY_LIGHT_OVERRIDE.comment=Let places with low sky light level (indoors) receive sky ambient light. 0 = vanilla light levels.
+option.SUNLIGHT_BASE_STRENGTH=Sunlight base strength
+option.SUNLIGHT_BASE_STRENGTH.comment=Base strength of direct sunlight. Helian 8.0, upstream 9.5.
+option.DIRECTIONAL_LIGHTMAP_SCALE=Directional lightmap scale
+option.DIRECTIONAL_LIGHTMAP_SCALE.comment=Strength factor of directional light levels. Helian 10, upstream 15.
+option.BASIC_LIGHT_OVERWORLD=Overworld minimum light
+option.BASIC_LIGHT_OVERWORLD.comment=Minimum brightness at night and in caves. Helian 0.003, upstream 0.0003.
+option.BASIC_LIGHT_NETHER=Nether minimum light
+option.BASIC_LIGHT_NETHER.comment=Multiplied by nether fog brightness. Helian 0.05, upstream 0.01.
+option.BASIC_LIGHT_END=End minimum light
+option.BASIC_LIGHT_END.comment=Multiplied by the End light color. Helian 0.02.
+option.MOONLIGHT_TINT_R=Moonlight tint R
+option.MOONLIGHT_TINT_R.comment=Color multiplier of moonlight. Helian 1.0 / 1.1 / 1.6 (blue), upstream 1.0 / 1.0 / 1.0.
+option.MOONLIGHT_TINT_G=Moonlight tint G
+option.MOONLIGHT_TINT_B=Moonlight tint B
+option.GROUND_SUN_GLINT=Ground sun glint
+option.GROUND_SUN_GLINT.comment=Broad sun specular on grass, default blocks and the hand, regardless of material smoothness.
+value.GROUND_SUN_GLINT.0=Off
+value.GROUND_SUN_GLINT.1=On
+option.GROUND_SUN_GLINT_STRENGTH=Ground glint strength
+option.GROUND_SUN_GLINT_SMOOTHNESS=Ground glint smoothness
+option.SUN_SSS_GLOW=Backlit leaf glow
+option.SUN_SSS_GLOW.comment=Subsurface scattering materials such as leaves and grass glow when looking towards the sun. 0 = off.
+option.SUN_SSS_POWER=Backlit glow focus
+option.VANILLA_STARS=Vanilla stars
+option.VANILLA_STARS.comment=Show vanilla stars. Helian-MMCO hides them and uses overworld stars instead.

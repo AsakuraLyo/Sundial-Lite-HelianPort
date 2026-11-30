@@ -553,7 +553,7 @@ void main() {
         if (gbufferData.materialID == MAT_GRASS) {
             plantSkyNormal = vec3(0.0, 1.0, 0.0);
         }
-        float skyLightStrength = pow2(1.0 / (0.75 - 0.75 * 0.75 / (1.0 + 0.75) * gbufferData.lightmap.y) - 1.0 / 0.75) *
+        float skyLightStrength = SKY_LIGHTMAP_OVERRIDE(pow2(1.0 / (0.75 - 0.75 * 0.75 / (1.0 + 0.75) * gbufferData.lightmap.y) - 1.0 / 0.75)) *
             (plantSkyNormal.y * 0.3 + 0.6 + mix(dot(plantSkyNormal, sunDirection), dot(plantSkyNormal, shadowDirection), clamp(-sunDirection.y * 10.0, 0.0, 1.0)) * 0.2);
         #ifdef IS_IRIS
             vec3 worldPos = viewToWorldPos(viewPos);
@@ -588,9 +588,7 @@ void main() {
         lightColor += blockLight;
         #ifdef SHADOW_AND_SKY
             lightColor +=
-                skyLightStrength *
-                (skyColorUp * 0.8 + sunColor * 2.0 * SUNLIGHT_BRIGHTNESS * (1.0 - (0.75 + 0.25 * float(CLOUD_TYPE != 2)) * weatherStrength)) *
-                (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength);
+                skyLightStrength * AMBIENT_SKY_LIGHT(skyColorUp); // [Helian look] AMBIENT_SKY_LIGHT matches upstream with HELIAN_LIGHTING off
         #endif
         lightColor *= (1.0 - currData.w * (1.0 - 0.15 * blendWeight));
         #ifdef VBGI

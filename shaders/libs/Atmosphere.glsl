@@ -254,11 +254,16 @@ vec3 solidAtmosphereScattering(vec3 color, vec3 worldDir, vec3 skyColor, float w
     float g = mieG * depthFactor;
     float g2 = g * g;
     moonLightColor *= mix(NIGHT_BRIGHTNESS, NIGHT_VISION_BRIGHTNESS, nightVision);
-    skyColor += (sunLightColor + moonLightColor) * 0.5;
-    sunLightColor *= rayleighPhase(LdotV) + miePhase(LdotV, g, g2);
-    moonLightColor *= rayleighPhase(-LdotV) + miePhase(-LdotV, g, g2);
-    vec3 scatteringColor = mix((sunLightColor + moonLightColor) * 30.0, skyColor * 0.25, sqrt(weatherStrength) * 0.99) * skyLight * skyLight;
-
+    #ifdef HELIAN_LIGHTING
+        // [Helian look] Ambient-lit haze plus Mie-only sun / moon scattering
+        vec3 scatteringColor = AMBIENT_SKY_LIGHT(skyColor) * skyLight * skyLight;
+        scatteringColor += (sunLightColor * miePhase(LdotV, g, g2) + moonLightColor * miePhase(-LdotV, g, g2)) * 10.0 * skyLight * skyLight;
+    #else
+        skyColor += (sunLightColor + moonLightColor) * 0.5;
+        sunLightColor *= rayleighPhase(LdotV) + miePhase(LdotV, g, g2);
+        moonLightColor *= rayleighPhase(-LdotV) + miePhase(-LdotV, g, g2);
+        vec3 scatteringColor = mix((sunLightColor + moonLightColor) * 30.0, skyColor * 0.25, sqrt(weatherStrength) * 0.99) * skyLight * skyLight;
+    #endif
     vec2 originRelativeHeight = earthScaledHeight - playerHeight / scaledHeight * 1.44269502;
     vec2 originDensity = exp2(originRelativeHeight);
     vec2 opticalDepth = originDensity * worldDepth * 5.0 * (1.0 + RF_DENSITY * 5.0 * weatherStrength * weatherStrength * skyLight);
@@ -276,9 +281,7 @@ vec3 waterFogAbsorption(float waterDepth) {
 
 vec3 waterFogScattering(vec3 worldDir, vec3 skyColor, float waterDepth, float skyLight) {
     float miePhase = miePhase(worldDir.y, 0.4, 0.16);
-    skyColor =
-        (skyColor * 0.8 + sunColor * 2.0 * SUNLIGHT_BRIGHTNESS * (1.0 - (0.75 + 0.25 * float(CLOUD_TYPE != 2)) * weatherStrength)) *
-        (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength);
+    skyColor = AMBIENT_SKY_LIGHT(skyColor); // [Helian look]
     vec3 scattering = waterScattering * skyLight * miePhase * skyColor * (1.0 - exp(-waterDepth * waterAbsorptionBeta)) * exp(-16.0 * (1.0 - skyLight) * waterAbsorptionBeta);
     return scattering;
 }
@@ -308,10 +311,14 @@ float snowFogAbsorption(float snowDepth) {
 }
 
 vec3 snowFogScattering(vec3 skyColor, float snowDepth, float skyLight) {
-    skyColor =
-        (skyColor * 0.8 + sunColor * 2.0 * SUNLIGHT_BRIGHTNESS * (1.0 - (0.75 + 0.25 * float(CLOUD_TYPE != 2)) * weatherStrength)) *
-        (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength);
-    vec3 scattering = (skyLight * skyLight * skyLight) * (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength) * skyColor * (1.0 - exp(-snowDepth * snowAbsorptionBeta));
+    #ifdef HELIAN_LIGHTING
+        // [Helian look] Snow fog keeps 0.8 sky color, scaled by environment darkness
+        skyColor = (skyColor * 0.8 + sunColor * 2.0 * SUNLIGHT_BRIGHTNESS * (1.0 - ENVIRONMENT_DARKNESS)) * (1.0 - 0.75 * weatherStrength);
+        vec3 scattering = (skyLight * skyLight * skyLight) * (1.0 - ENVIRONMENT_DARKNESS) * skyColor * (1.0 - exp(-snowDepth * snowAbsorptionBeta));
+    #else
+        skyColor = AMBIENT_SKY_LIGHT(skyColor);
+        vec3 scattering = (skyLight * skyLight * skyLight) * (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength) * skyColor * (1.0 - exp(-snowDepth * snowAbsorptionBeta));
+    #endif
     return scattering;
 }
 
