@@ -1,3 +1,15 @@
+> [!IMPORTANT]
+> **自用优化版 / Personal-use edit — 非官方版本，请勿当作原版反馈问题**
+>
+> 这是基于 [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite)（GeForceLegend）的个人自用修改版，
+> 移植了 [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit)（MoAoXnX，手持光源部分由 Han Wang 贡献）中的部分功能。
+> 所有新增选项默认与原版一致，集中在游戏内「Helian-MMCO 移植」菜单。详见 [HELIAN_PORT.md](./HELIAN_PORT.md)。
+>
+> This is an unofficial, personal-use edit of Sundial Lite with features ported from Helian-MMCO.
+> Please do not report issues from this edit to the upstream authors. Licensed under GPL-3.0, same as upstream.
+
+---
+
 # Sundial Lite
 
 Sundial Lite is the free and open source version of Sundial, using [GNU General Public Licence 3.0](./LICENSE). It's designed to make the balance between quality, performance and compatibility. For the full version which is still not complete and need subscription for early testing versions, visit [Aifadian](https://afdian.com/a/geforcelegend). For legit issues, I'll try avoid using platforms blocked by GFW like Patreon, so sorry for some users having issue signing in this site.

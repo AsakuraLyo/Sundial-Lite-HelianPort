@@ -1,4 +1,6 @@
-# Sundial Lite + Helian-MMCO 移植版
+# Sundial Lite + Helian-MMCO 移植版（自用优化）
+
+> 个人自用的非官方修改版，不代表 Sundial Lite 或 Helian-MMCO 原作者。
 
 以最新版 [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite)（`21367d1`，2026-11-29）为底座，
 移植了 [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit)（1.3.18，对应 Git 提交 `010f386`）中有价值的功能。
