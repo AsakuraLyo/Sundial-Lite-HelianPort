@@ -1,8 +1,9 @@
-const vec3 ozoneAbsorption = vec3(2.1e-6,5.0e-6,0.2e-6);
-const vec3 pureRayleighBeta = vec3(5.2e-6, 12.1e-6, 29.6e-6);
+// [Helian-MMCO port] Exposed as options, defaults are the upstream values
+const vec3 ozoneAbsorption = vec3(ATMOSPHERE_OZONE_R, ATMOSPHERE_OZONE_G, ATMOSPHERE_OZONE_B) * 1e-6;
+const vec3 pureRayleighBeta = vec3(ATMOSPHERE_RAYLEIGH_R, ATMOSPHERE_RAYLEIGH_G, ATMOSPHERE_RAYLEIGH_B) * 1e-6;
 const vec3 rayleighBeta = pureRayleighBeta + ozoneAbsorption;
 const float mieBeta = 2.1e-5;
-const float rayLeighScaledHeight = 8500.0;
+const float rayLeighScaledHeight = ATMOSPHERE_RAYLEIGH_HEIGHT;
 const float mieScaledHeight = 1200.0;
 const vec2 scaledHeight = vec2(rayLeighScaledHeight, mieScaledHeight);
 const float mieG = 0.76;
@@ -142,7 +143,7 @@ vec3 singleAtmosphereScattering(
                 transmittance *= stepTransmittance;
             }
 
-            atmosphere = totalInScattering * sunLightStrength * SUNLIGHT_BRIGHTNESS + skyColorUp * transmittance * 0.2;
+            atmosphere = totalInScattering * sunLightStrength * (SUNLIGHT_BRIGHTNESS * SKY_BRIGHTNESS) + skyColorUp * transmittance * 0.2;
             result += atmosphere;
         }
     }
@@ -191,7 +192,7 @@ vec3 atmosphereScatteringUp(float lightHeight, float sunLightStrength) {
             transmittance *= stepTransmittance;
         }
 
-        result = totalInScattering * sunLightStrength * SUNLIGHT_BRIGHTNESS;
+        result = totalInScattering * sunLightStrength * (SUNLIGHT_BRIGHTNESS * SKY_BRIGHTNESS);
     }
     return result;
 }
@@ -230,7 +231,7 @@ vec3 endFlashDisc(vec3 rayDir, vec3 lightDir, vec3 sunLight) {
         float mu = 1.0 - centerToEdge * centerToEdge;
         vec3 factor = vec3(1.0) - u * (vec3(1.0) - pow(vec3(mu), a * 0.5));
 
-        sun = endFlashIntensity * vec3(0.5, 0.2, 0.8) * light * factor;
+        sun = endFlashIntensity * END_LIGHT_COLOR * light * factor;
     }
     return sun;
 }
@@ -339,7 +340,7 @@ float endFogAbsorption(float endDepth) {
 }
 
 vec3 endFogScattering(float endDepth) {
-    return END_FOG_BRIGHTNESS * 0.1 * (1.0 - exp(-endDepth * endAbsorptionBeta)) * vec3(0.5, 0.2, 0.8);
+    return END_FOG_BRIGHTNESS * 0.1 * (1.0 - exp(-endDepth * endAbsorptionBeta)) * END_LIGHT_COLOR;
 }
 
 vec3 endFogTotal(vec3 targetColor, float endDepth) {

@@ -36,7 +36,7 @@ in vec2 texcoord;
 #ifdef SHADOW_AND_SKY
     in vec3 skyColorUp;
 #elif defined END_FLASH
-    const vec3 skyColorUp = END_FOG_BRIGHTNESS * 0.1 * vec3(0.5, 0.2, 0.8);
+    const vec3 skyColorUp = END_FOG_BRIGHTNESS * 0.1 * END_LIGHT_COLOR;
 #else
     const vec3 skyColorUp = vec3(0.0);
 #endif
@@ -314,7 +314,7 @@ vec4 reflection(GbufferData gbufferData, float depth, vec3 f0, vec3 f82, float f
                 }
                 #ifdef END_FLASH
                     reflectionColor.rgb +=
-                        SUNLIGHT_BRIGHTNESS * endFlashIntensity * PI * vec3(0.5, 0.2, 0.8) * miePhase(dot(rayDir, shadowDirection), 0.6, 0.36) *
+                        SUNLIGHT_BRIGHTNESS * endFlashIntensity * PI * END_LIGHT_COLOR * miePhase(dot(rayDir, shadowDirection), 0.6, 0.36) *
                         (1.0 - exp(-reflectionColor.w * (blindnessFactor + 0.003))) * 0.003 / (blindnessFactor + 0.003);
                     reflectionColor.rgb += endFlashDisc(rayDir, shadowDirection, vec3(300.0)) * float(hitSky) * clamp(gbufferData.smoothness * 20.0 - 18.0, 0.0, 1.0);
                 #endif

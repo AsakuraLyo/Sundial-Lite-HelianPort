@@ -5,6 +5,8 @@
 #define WATER_WAVE_LAYERS_FADE 0.6 // [0.0 0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.55 0.6 0.65 0.7 0.75 0.8 0.85 0.9 0.95 1.0]
 #define WATER_WAVE_HEIGHT_LAYERS 3 // [1 2 3 4 5 6 7 8 9 10]
 #define WATER_WAVE_NORMAL_LAYERS 5 // [1 2 3 4 5 6 7 8 9 10 12 14 16 18 20]
+// [Helian-MMCO port] Large-scale variation of wave normal strength across the water surface. 0.0 = upstream
+#define WATER_WAVE_REGION_STRENGTH 0.0 // [0.0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
 
 float gerstnerApproxGeForceLegend(vec2 coord) {
     const float waveSmoothness = 1.0 - 0.7 * WATER_WAVE_STEEPNESS;
@@ -58,6 +60,7 @@ vec2 gerstnerApproxGeForceLegendDerivative(vec2 coord) {
 }
 
 vec2 waterWaveNormal(vec2 coord) {
+    vec2 coord0 = coord;
     vec2 totalNormal = vec2(0.0);
     mat2 normalRotation = transpose(goldenRotate) * mat2(32.0);
     const mat2 layerRotation = mat2(WATER_WAVE_LAYERS_SCALE) * mat2(goldenRotate[0].x, goldenRotate[1].x, goldenRotate[0].y, goldenRotate[1].y);
@@ -73,7 +76,13 @@ vec2 waterWaveNormal(vec2 coord) {
         coord *= WATER_WAVE_LAYERS_SCALE;
     }
     const float totalWeight = (1.0 - WATER_WAVE_LAYERS_FADE) / (1.0 - pow(WATER_WAVE_LAYERS_FADE, float(WATER_WAVE_NORMAL_LAYERS)));
-    return totalNormal * totalWeight * 0.5;
+    totalNormal *= totalWeight * 0.5;
+    if (WATER_WAVE_REGION_STRENGTH > 0.0) {
+        // Use the unscaled coord so the region noise matches Helian-MMCO
+        float region = textureLod(noisetex, coord0 * 0.005 + vec2(frameTimeCounter * 5e-4, 0.0), 0.0).b;
+        totalNormal *= mix(1.0 - WATER_WAVE_REGION_STRENGTH, 1.0 + WATER_WAVE_REGION_STRENGTH, region);
+    }
+    return totalNormal;
 }
 
 vec3 waterWave(vec3 position, vec3 tangentDir) {

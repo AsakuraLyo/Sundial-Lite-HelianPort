@@ -60,7 +60,7 @@ in vec2 texcoord;
 #ifdef SHADOW_AND_SKY
     in vec3 skyColorUp;
 #elif defined END_FLASH
-    const vec3 skyColorUp = END_FOG_BRIGHTNESS * 0.1 * vec3(0.5, 0.2, 0.8);
+    const vec3 skyColorUp = END_FOG_BRIGHTNESS * 0.1 * END_LIGHT_COLOR;
 #else
     const vec3 skyColorUp = vec3(0.0);
 #endif
@@ -318,7 +318,7 @@ void main() {
                     #ifdef SHADOW_AND_SKY
                         singleLight *= sunColor * (1.0 - (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength) * SUNLIGHT_BRIGHTNESS;
                     #else
-                        singleLight *= SUNLIGHT_BRIGHTNESS * endFlashIntensity * vec3(0.5, 0.2, 0.8);
+                        singleLight *= SUNLIGHT_BRIGHTNESS * endFlashIntensity * END_LIGHT_COLOR;
                     #endif
                     #if defined VOLUMETRIC_FOG && defined SHADOW_AND_SKY
                         float sampleVolumetricFogDensity = volumetricFogDensity(samplePos) * volumetricFogScattering;

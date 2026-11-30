@@ -332,7 +332,7 @@ void main() {
 
             vec3 shadow = sunColor * basicSunlight;
             #ifdef END_FLASH
-                shadow = endFlashIntensity * vec3(0.5, 0.2, 0.8) * basicSunlight;
+                shadow = endFlashIntensity * END_LIGHT_COLOR * basicSunlight;
             #endif
             float NdotL = clamp(dot(gbufferData.normal, viewShadowDirection), 0.0, 1.0);
             vec3 shadowDiffuse = gbufferData.albedo.rgb * diffuseAbsorption;
