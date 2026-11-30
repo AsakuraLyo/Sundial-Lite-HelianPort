@@ -500,3 +500,7 @@ option.AGX_CUSTOM_POWER_R=Power R
 option.AGX_CUSTOM_POWER_R.comment=Below 1 brightens midtones, above 1 darkens them.
 option.AGX_CUSTOM_POWER_G=Power G
 option.AGX_CUSTOM_POWER_B=Power B
+option.VIGNETTE_STYLE=Vignette style
+option.VIGNETTE_STYLE.comment=Helian-MMCO: applied to the HDR image before tonemapping with twice the falloff. Upstream: applied after tonemapping.
+value.VIGNETTE_STYLE.0=Upstream
+value.VIGNETTE_STYLE.1=Helian-MMCO

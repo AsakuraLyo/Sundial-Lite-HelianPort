@@ -8,7 +8,9 @@
 以最新版 [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite)（作者 GeForceLegend）为底座，
 移植了 [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit)（作者 MoAoXnX）里有价值的功能。
 
-**不改任何设置时，画面与原版 Sundial Lite 一致。** 所有新功能都是可选项，集中在游戏内光影设置的「Helian-MMCO 移植」菜单里，按需开启。唯一的例外是下面的 Flywheel 半透明修复：它修的是 bug，默认生效。
+**默认调色与 Helian-MMCO 1.3.18 相同**：AgX 色调映射加 Helian 的自定义调色，以及 Helian 的曝光和暗角，其余画面默认与原版 Sundial Lite 一致。其他新功能都是可选项，集中在游戏内光影设置的「Helian-MMCO 移植」菜单里，按需开启。下面的 Flywheel 半透明修复修的是 bug，默认生效。
+
+想要原版 Sundial 的调色：在「后期处理 → 色调映射」把曲线改回 uchimura，并把「暗角模式」改回原版。
 
 ## Bug 修复：机械动力 / Flywheel 结构半黑半透明
 

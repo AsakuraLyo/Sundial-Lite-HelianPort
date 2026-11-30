@@ -5,7 +5,7 @@
 以最新版 [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite)（`21367d1`，2026-11-29）为底座，
 移植了 [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit)（1.3.18，对应 Git 提交 `010f386`）中有价值的功能。
 
-- **所有新选项的默认值都与原版 Sundial Lite 一致。** 不改任何设置时，画面与原版等价（已用预处理后的源码逐行核对，唯一差异是大气散射常量写法不同导致的浮点舍入，最多 1 ulp）。
+- **默认调色与 Helian-MMCO 1.3.18 相同**（见下方「默认调色」）。除此之外，所有新选项的默认值都与原版 Sundial Lite 一致（已用预处理后的源码逐行核对，唯一差异是大气散射常量写法不同导致的浮点舍入，最多 1 ulp）。
 - 所有移植过来的选项都在游戏内菜单 **「Helian-MMCO 移植」** 里，原版菜单没有改动（`sunPathRotation` 仍在「阴影」菜单）。
 - 代码中所有改动处都标注了 `[Helian-MMCO port]`，方便以后同步上游。
 
@@ -28,6 +28,27 @@
 | 主副手手持点光源 + 屏幕空间阴影 | `HELD_LIGHT_POINT` `HELD_LIGHT_RANGE` `HELD_LIGHT_SHADOW` `HELD_LIGHT_SHADOW_SAMPLES` | 同名（无总开关，总是开启） | 加了总开关；**仅在 Iris 下生效**（上游原有的手持光源增亮也仅限 Iris，避免 OptiFine 下重复计算） |
 
 为了让星空能读取太阳轨迹角度，`sunPathRotation` 从 `Composite13.frag` 移到了 `settings/GlobalSettings.glsl`（选项名和默认值不变）。Helian 自 1.2.13 起就是这样做的。
+
+## 默认调色（与 Helian-MMCO 1.3.18 相同）
+
+| 选项 | 原版 Sundial Lite | 现在的默认值（= Helian） |
+|---|---|---|
+| 色调映射曲线 `TONEMAPPING` | uchimura | AgX |
+| AgX 风格 `AGX_LOOK` | 默认 (0) | 自定义 (3) |
+| AgX 最大曝光 `AGX_EV_MAX` | 6.0 | 5.0 |
+| 曝光值 `EXPOSURE_VALUE` | 0.0 | -0.2 |
+| 平均曝光强度 `AVERAGE_EXPOSURE_STRENGTH` | 0.60 | 0.56 |
+| 自定义斜率 R / G / B | — | 1.02 / 1.00 / 1.00 |
+| 自定义偏移 R / G / B | — | 0.02 / 0.02 / 0.02 |
+| 自定义幂 R / G / B | — | 1.15 / 1.10 / 1.15（即 Helian 的 `POWER` 0.85 / 0.9 / 0.85，Helian 实际使用 `2 - POWER`） |
+| 自定义饱和度 | — | 0.90 |
+| 暗角模式 `VIGNETTE_STYLE` | 原版：色调映射后施加 | Helian：色调映射前对 HDR 施加，衰减为两倍 |
+
+暗角不能只靠默认值复现：Helian 把暗角挪到了色调映射之前，并把指数写成 `exp2(-2·log2(e)·d·强度)`，即 `exp(-2·强度·d)`，所以新增了「暗角模式」选项。
+
+没有改动的相关设置：泛光强度（原版 1.2，Helian 1.0）以及 Helian 对雨雾泛光混合的改动不属于调色，保持原版。
+
+想换回原版调色：色调映射曲线改回 uchimura，暗角模式改回原版。
 
 ## Colorwheel / Flywheel 半透明修复（默认生效）
 
@@ -72,12 +93,8 @@
 | 水浪区域变化 | 1.0 |
 | 日出日落雾泛光 | 0.1 |
 | 手持点光源 / 范围 / 阴影 / 采样数 | 开 / 16 / 开 / 16 |
-| AgX 自定义：斜率 R/G/B | 1.02 / 1.00 / 1.00 |
-| AgX 自定义：偏移 R/G/B | 0.02 / 0.02 / 0.02 |
-| AgX 自定义：幂 R/G/B | 1.15 / 1.10 / 1.15 |
-| AgX 自定义：饱和度 | 0.90 |
 
-并在原版菜单中设置：色调映射曲线 = AgX，AgX 风格 = 自定义。
+调色部分（AgX 与自定义调色、曝光、暗角）已经是默认值，不用再设置。
 
 ## 测试情况
 

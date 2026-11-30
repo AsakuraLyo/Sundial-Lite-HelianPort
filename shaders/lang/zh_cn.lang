@@ -542,3 +542,7 @@ option.AGX_CUSTOM_POWER_R=幂 R
 option.AGX_CUSTOM_POWER_R.comment=小于 1 提亮中间调, 大于 1 压暗中间调
 option.AGX_CUSTOM_POWER_G=幂 G
 option.AGX_CUSTOM_POWER_B=幂 B
+option.VIGNETTE_STYLE=暗角模式
+option.VIGNETTE_STYLE.comment=Helian-MMCO: 在色调映射前对 HDR 画面施加, 衰减为原版的两倍. 原版: 在色调映射后施加
+value.VIGNETTE_STYLE.0=原版
+value.VIGNETTE_STYLE.1=Helian-MMCO
