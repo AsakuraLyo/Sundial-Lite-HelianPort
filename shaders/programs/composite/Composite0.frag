@@ -40,6 +40,16 @@ void main() {
     ivec2 texel = ivec2(gl_FragCoord.st);
 
     float depth = texelFetch(depthtex1, texel, 0).r;
+    #ifdef HELD_ITEM_GLOW_FIX
+        // [HeldGlowFix] Held item glow layers write no depth. Where they cover the sky, show the glow instead of sky and clouds.
+        // Translucent hands write depthtex0, so requiring both depths to be sky leaves them alone.
+        if (depth == 1.0 && texelFetch(depthtex0, texel, 0).r == 1.0 &&
+            round(unpackM3P13(texelFetch(colortex2, texel, 0).w).x * 7.0) == MAT_HAND) {
+            GbufferData heldGlow = getGbufferData(texel, texcoord);
+            texBuffer3 = vec4(heldGlow.albedo.rgb * heldGlow.emissive * PBR_BRIGHTNESS * PI, 1.0);
+            return;
+        }
+    #endif
     vec3 viewPos;
     #ifdef LOD
         if (depth == 1.0) {

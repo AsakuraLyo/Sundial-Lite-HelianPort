@@ -66,6 +66,22 @@
 
 **验证**：Colorwheel 的 API 由模组在运行时注入，离线检查时用一个按调用方式推断类型的替身代替；所有 `clrwl_*` 程序（计算着色器除外）在 Iris 与 OptiFine 两种模拟下都能编译。实际效果仍需在游戏里确认，尤其是使用 PBR 材质包时会不会发白。
 
+## 半透明实体修复（默认开启，`TRANSLUCENT_ENTITY_FIX`）
+
+- 症状：玩家头颅等半透明方块实体或实体显示成半黑半透明。
+- 原因：Iris 在延迟光照之后用 `gbuffers_block_translucent` / `gbuffers_entities_translucent` 绘制它们。上游没有定义这两个程序，Iris 退回到普通程序，结果在 Composite1 里被当成染色玻璃。
+- 改动：新增这两个程序（主世界、下界、末地各一份），定义 `TRANSLUCENT_PHASE` 并打上 `MAT_CLRWL_TRANSLUCENT` 材质，沿用 Colorwheel 修复的打光路径；在 `shaders.properties` 中关闭这两个程序的混合。只对 Iris 生效，OptiFine 没有这两个程序。
+
+## 手持物品发光层修复（默认开启，`HELD_ITEM_GLOW_FIX`）
+
+- 症状：拿着某些模组的发光武器转动视角时出现拖影；云和天空画在发光部分上面。
+- 原因：发光层使用“蜘蛛眼睛”式渲染，由 `gbuffers_spidereyes` / `gbuffers_entities_glowing` 绘制。它没有被标记为手，而且不写深度。
+- 改动：`Textured.frag` 中，非手部程序在 `renderStage` 为手部阶段时，把材质标记为 `MAT_HAND`，TAA 与动态模糊就按手部推算位置；`Composite0.frag` 中，遇到被标记为手、但实心深度和半透明深度都是天空的像素，直接输出发光颜色，不画天空和云。
+
+## 调试：标记渲染程序（`DEBUG_PROGRAM_COLORS`，默认关闭）
+
+按绘制物体的程序给物体涂纯色：红 = 实心手，品红 = 半透明手，蓝 = 实体，青 = 发光实体，黄 = 发光层，橙 = 信标光束，白 = 粒子，棕 = 方块实体，绿 = Colorwheel，紫 = 附魔光效与叠加层，灰 = 其他。
+
 ## 没有移植的内容
 
 - **纯审美的默认值改动**：AgX 替代 uchimura、更厚更均匀的体积雾、更淡的雨雪雾、6 倍夜晚亮度、方块光颜色、泛光强度等。需要的话可以按下表手动调整。

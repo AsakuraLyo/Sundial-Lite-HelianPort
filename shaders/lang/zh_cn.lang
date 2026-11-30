@@ -548,3 +548,7 @@ value.VIGNETTE_STYLE.0=原版
 value.VIGNETTE_STYLE.1=Helian-MMCO
 option.DEBUG_PROGRAM_COLORS=调试: 标记渲染程序
 option.DEBUG_PROGRAM_COLORS.comment=按绘制它的渲染程序给物体涂色. 红=实心手 品红=半透明手 蓝=实体 青=发光实体 黄=发光层(蜘蛛眼睛类) 橙=信标光束 白=粒子 棕=方块实体 绿=Colorwheel 紫=附魔光效/叠加层 灰=其他. 正常游玩请关闭
+option.HELD_ITEM_GLOW_FIX=手持物品发光层修复
+option.HELD_ITEM_GLOW_FIX.comment=模组物品的发光层(类似蜘蛛眼睛的渲染方式)拿在手上时, 让它按手部处理: 修复转动视角时的拖影, 以及天空和云盖在发光部分上的问题
+option.TRANSLUCENT_ENTITY_FIX=半透明实体修复
+option.TRANSLUCENT_ENTITY_FIX.comment=玩家头颅等半透明实体和方块实体会在延迟光照之后绘制, 原版会把它们当成染色玻璃而显示成半黑半透明. 开启后按正常表面打光

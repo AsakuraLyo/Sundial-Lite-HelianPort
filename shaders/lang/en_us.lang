@@ -506,3 +506,7 @@ value.VIGNETTE_STYLE.0=Upstream
 value.VIGNETTE_STYLE.1=Helian-MMCO
 option.DEBUG_PROGRAM_COLORS=Debug: program colors
 option.DEBUG_PROGRAM_COLORS.comment=Paint objects by the program that drew them. Red=solid hand, magenta=translucent hand, blue=entities, cyan=glowing entities, yellow=emissive layers (spider eyes), orange=beacon beam, white=particles, brown=block entities, green=Colorwheel, purple=glint/overlays, gray=other. Turn off for normal play.
+option.HELD_ITEM_GLOW_FIX=Held item glow fix
+option.HELD_ITEM_GLOW_FIX.comment=Treat glow layers of held modded items (eyes-type rendering) as part of the hand: fixes ghosting when turning and sky / clouds drawn over the glow.
+option.TRANSLUCENT_ENTITY_FIX=Translucent entity fix
+option.TRANSLUCENT_ENTITY_FIX.comment=Translucent entities and block entities such as player heads are drawn after deferred lighting and upstream treats them as stained glass, so they look semi-black and see-through. Light them as normal surfaces instead.
