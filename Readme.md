@@ -1,14 +1,75 @@
+# Sundial Lite · Helian-MMCO 移植版（自用优化）
+
 > [!IMPORTANT]
-> **自用优化版 / Personal-use edit — 非官方版本，请勿当作原版反馈问题**
+> **非官方的个人自用修改版。** 遇到问题请不要反馈给 Sundial Lite 或 Helian-MMCO 的原作者。
 >
-> 这是基于 [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite)（GeForceLegend）的个人自用修改版，
-> 移植了 [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit)（MoAoXnX，手持光源部分由 Han Wang 贡献）中的部分功能。
-> 所有新增选项默认与原版一致，集中在游戏内「Helian-MMCO 移植」菜单。详见 [HELIAN_PORT.md](./HELIAN_PORT.md)。
->
-> This is an unofficial, personal-use edit of Sundial Lite with features ported from Helian-MMCO.
-> Please do not report issues from this edit to the upstream authors. Licensed under GPL-3.0, same as upstream.
+> *Unofficial personal-use edit. Please do not report issues from this edit to the upstream authors.*
+
+以最新版 [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite)（作者 GeForceLegend）为底座，
+移植了 [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit)（作者 MoAoXnX）里有价值的功能。
+
+**不改任何设置时，画面与原版 Sundial Lite 一致。** 所有新功能都是可选项，集中在游戏内光影设置的「Helian-MMCO 移植」菜单里，按需开启。
+
+## 新增功能
+
+**光照**
+- 主手 / 副手手持点光源，带屏幕空间阴影：拿光源的手不投影，另一只手会投影（仅 Iris）
+- 太阳雨：下雨时保留一部分直射阳光
+
+**雾与云**
+- 体积雾的 Mie 前向散射：逆光看雾更亮、更有层次
+- 方块云 / 写实云 / 平面云的 Mie 前向散射：朝太阳方向的云边发亮
+- 日出日落时远处的泛光雾（山洞与室内不会出现）
+- 反射中的写实云可单独降低画质，节省性能
+
+**天空**
+- 主世界夜空星星，随太阳轨迹旋转
+- 可调的瑞利散射、臭氧吸收、大气标高与天空亮度（实验性）
+- 可调的末地光色
+
+**水与潮湿**
+- 水浪区域变化：一些区域平静，一些区域浪大
+- 实体和手的雨天潮湿效果
+
+**调色**
+- AgX 自定义调色：按 RGB 通道调节斜率、偏移、幂（ASC CDL）和饱和度
+
+每项功能的实现方式、与 Helian 原版的区别、没有移植的内容，以及**如何调出接近 Helian 1.3.18 的观感**，见 [HELIAN_PORT.md](./HELIAN_PORT.md)。
+
+## 安装
+
+1. 安装 [Iris](https://modrinth.com/mod/iris)（推荐）或 OptiFine。
+2. 下载本仓库（Code → Download ZIP）并**解压**，把解压出来的文件夹放进 `.minecraft/shaderpacks/`。
+   - 放好后的结构应该是 `shaderpacks/<文件夹名>/shaders/...`。
+   - 不要直接放 GitHub 下载的 ZIP：它多套了一层文件夹，光影加载器会认不出来。
+3. 在游戏的光影设置中选择本光影包。
+
+支持的游戏和加载器版本与原版 Sundial Lite 相同，见下方原版说明。
+
+## 使用
+
+- 新功能在：光影设置 → **Helian-MMCO 移植**，分为手持光源与太阳雨、雾的散射、云、星空与大气、水面与潮湿、AgX 自定义调色六组。
+- AgX 自定义调色需要先在「后期处理 → 色调映射」中把曲线设为 AgX，并把 AgX 风格设为「自定义」。
+- 手持点光源只在 Iris 下生效。
+
+## 测试状态
+
+- 所有着色器程序都在 Iris 与 OptiFine 两种模拟环境下做过编译检查，覆盖默认设置和全部功能同时开启的情况，相对原版没有新增编译错误。
+- 默认设置下的画面与原版等价，已逐行核对预处理后的源码。
+- **游戏内实测仍在进行中。** 手持光源阴影、星空旋转方向、大幅修改大气参数后的效果尤其需要实际确认。
+- 移植代码在 AI 辅助下完成，本仓库仅供个人使用。原版作者在下方 README 中说明了社区与发布平台对 AI 修改作品的态度，请留意。
+
+## 致谢与许可证
+
+- [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite) © GeForceLegend
+- [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit) © MoAoXnX；手持光源与阴影由 Han Wang（[LycanW](https://github.com/LycanW)）贡献
+
+以上项目与本修改版均使用 [GNU General Public License 3.0](./LICENSE)。代码中所有改动处都标注了 `[Helian-MMCO port]`。
 
 ---
+
+<details>
+<summary><b>以下为原版 Sundial Lite 的 README（未修改）</b></summary>
 
 # Sundial Lite
 
@@ -73,3 +134,5 @@ As a compartion to the full version, it does not use voxelization and world spac
 Sundial Lite's opening source is not intended to let others make tons of forks at first. I just want to share my ideas and my code to the developer community, and let other developers take those ideas when they want if they open the source of their projects too (or ask my permission if GPL3 does not suit them). However, if this shader becomes the door of your shader developing experience, or helped a lot in your GLSL learning, I will be glad to hear that.
 
 But please notice, AI edits are not welcomed in developer community. Modrinth will not receive works that all or mostly done by AI in the future, including fork with only or mostly AI edits, and CurseForge has the possibility to do it too. If you want to edit Sundial Lite and publish it, learning OpenGL Shading Language and do all the thing on your own is suggested, or your work may rejected by those platforms. Your work should be **YOUR** work, instead of something that only the AI worthes a credit.
+
+</details>
