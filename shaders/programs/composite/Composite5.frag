@@ -133,7 +133,9 @@ void main() {
                 metalness = step(229.5 / 255.0, metalness);
             #endif
             float reflectionWeight = 1.0;
-            if (waterDepth == solidDepth) {
+            // [ColorwheelFix] Flywheel parts are opaque surfaces, weight reflections by roughness like solid geometry
+            float originMaterialID = round(unpackM3P13(texelFetch(colortex2, texel, 0).w).x * 7.0);
+            if (waterDepth == solidDepth || originMaterialID == MAT_CLRWL_TRANSLUCENT) {
                 float diffuseWeight = pow(1.0 - smoothness, 5.0);
                 #ifndef FULL_REFLECTION
                     diffuseWeight = 1.0 - (1.0 - diffuseWeight) * sqrt(clamp(smoothness - (1.0 - smoothness) * (1.0 - 0.6666 * metalness), 0.0, 1.0));

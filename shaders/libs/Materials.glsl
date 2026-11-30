@@ -4,3 +4,5 @@
 #define MAT_PARTICLE 3
 #define MAT_END_PORTAL 4
 #define MAT_GRASS 5
+// [ColorwheelFix] Flywheel geometry drawn in Colorwheel's translucent phase
+#define MAT_CLRWL_TRANSLUCENT 6

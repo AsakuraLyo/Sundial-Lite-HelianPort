@@ -8,7 +8,13 @@
 以最新版 [Sundial Lite](https://github.com/GeForceLegend/Sundial-Lite)（作者 GeForceLegend）为底座，
 移植了 [Helian-MMCO](https://github.com/MoAoXnX/Helian-mmco_Sundial-Lite_edit)（作者 MoAoXnX）里有价值的功能。
 
-**不改任何设置时，画面与原版 Sundial Lite 一致。** 所有新功能都是可选项，集中在游戏内光影设置的「Helian-MMCO 移植」菜单里，按需开启。
+**不改任何设置时，画面与原版 Sundial Lite 一致。** 所有新功能都是可选项，集中在游戏内光影设置的「Helian-MMCO 移植」菜单里，按需开启。唯一的例外是下面的 Flywheel 半透明修复：它修的是 bug，默认生效。
+
+## Bug 修复：机械动力 / Flywheel 结构半黑半透明
+
+开着光影时，机械动力的移动结构（Flywheel 渲染、经 Colorwheel 兼容）会显示成半黑半透明，机械动力大炮（Create Big Cannons）的炮体发黑。原版 Sundial Lite 和 Helian-MMCO 都有这个问题。
+
+原因是 Colorwheel 在半透明阶段画出的 Flywheel 几何体，被光影的“染色玻璃”半透明模型当成了玻璃处理。本修复给这类几何体单独标记材质，按不透明表面重新打光，并修正了 Colorwheel 的混合设置。不需要关闭 Flywheel。
 
 ## 新增功能
 

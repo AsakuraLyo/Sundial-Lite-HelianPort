@@ -29,6 +29,22 @@
 
 为了让星空能读取太阳轨迹角度，`sunPathRotation` 从 `Composite13.frag` 移到了 `settings/GlobalSettings.glsl`（选项名和默认值不变）。Helian 自 1.2.13 起就是这样做的。
 
+## Colorwheel / Flywheel 半透明修复（默认生效）
+
+**症状**：开光影时，机械动力移动结构半黑半透明，机械动力大炮炮体发黑。
+
+**原因**：Colorwheel 在半透明阶段绘制的 Flywheel 几何体，在延迟渲染管线里被当成染色玻璃处理；同时 Sundial 在 colortex1/2 的 alpha 通道里存的是打包数据，而 Colorwheel 对它们做了 alpha 混合。
+
+**改动**（移植自你在另一个项目里修好的 Helian 1.3.14 ColorwheelFix 补丁，并适配了最新版管线）：
+- `libs/Materials.glsl`：新增材质 `MAT_CLRWL_TRANSLUCENT = 6`。
+- `programs/gbuffers/Textured.frag`：把 Colorwheel 半透明阶段的几何体标记为该材质。
+- 新增 `clrwl_gbuffers_translucent.fsh/.vsh`，主世界、下界、末地各一份。
+- `colorwheel.properties`：`clrwl_gbuffers` 与 `clrwl_gbuffers_translucent` 关闭 colortex1/2 的混合，colortex0 保留正常 alpha 混合。
+- `programs/composite/Composite1.frag`（对应 Helian 的 Composite4）：这类像素不做折射，完全遮住背后的内容，环境光照使用与上游 `Deferred12.frag` 相同的公式。原补丁用的是 Helian 改写过的环境光公式，这里改成了上游公式，让 Flywheel 结构与普通方块亮度一致。
+- `programs/composite/Composite5.frag`（对应 Helian 的 Composite4 反射部分）：反射按粗糙度加权，与不透明表面相同。
+
+**验证**：Colorwheel 的 API 由模组在运行时注入，离线检查时用一个按调用方式推断类型的替身代替；所有 `clrwl_*` 程序（计算着色器除外）在 Iris 与 OptiFine 两种模拟下都能编译。实际效果仍需在游戏里确认，尤其是使用 PBR 材质包时会不会发白。
+
 ## 没有移植的内容
 
 - **纯审美的默认值改动**：AgX 替代 uchimura、更厚更均匀的体积雾、更淡的雨雪雾、6 倍夜晚亮度、方块光颜色、泛光强度等。需要的话可以按下表手动调整。

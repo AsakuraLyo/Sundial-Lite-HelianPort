@@ -82,7 +82,9 @@ void main() {
     float waterViewDepthNoLimit = length(waterViewPos);
     if (waterDepth < solidDepth) {
         bool isTargetWater = gbufferData.materialID == MAT_WATER;
-        bool isTargetNotParticle = gbufferData.materialID != MAT_PARTICLE;
+        // [ColorwheelFix] Translucent-phase Flywheel geometry is shaded like a lit alpha-blended surface (no refraction)
+        bool isTargetClrwl = gbufferData.materialID == MAT_CLRWL_TRANSLUCENT;
+        bool isTargetNotParticle = gbufferData.materialID != MAT_PARTICLE && !isTargetClrwl;
         vec3 worldNormal = normalize(mat3(gbufferModelViewInverse) * gbufferData.normal);
         float LdotH = clamp(dot(-worldNormal, waterWorldDir), 0.0, 1.0);
         vec3 stainedColor = vec3(0.0);
@@ -181,8 +183,16 @@ void main() {
         stainedColor *= log2(1.0 - fresnel(LdotH, f0));
         stainedColor += sqrt(gbufferData.albedo.w * 1.5) * log2(clamp(gbufferData.albedo.rgb + 1e-5, 0.0, 1.0) * (1.0 - 0.5 * gbufferData.albedo.w * gbufferData.albedo.w)) * waterStain;
         stainedColor = exp2(stainedColor);
+        if (isTargetClrwl) {
+            // [ColorwheelFix] Opaque Flywheel parts must fully cover what is behind them
+            stainedColor = vec3(1.0 - gbufferData.albedo.w);
+        }
 
         stainedColor = mix(vec3(1.0), stainedColor, vec3(solidColor.w));
+        if (isTargetClrwl) {
+            // [ColorwheelFix] Don't let cloud/fog coverage in colortex3.w leak the background through opaque parts
+            stainedColor = vec3(1.0 - gbufferData.albedo.w);
+        }
         solidColor.rgb = mix(rawSolidColor, solidColor.rgb, vec3(solidColor.w)) * stainedColor;
 
         float isTargetParticle = 1.0 - float(isTargetNotParticle);
@@ -207,10 +217,38 @@ void main() {
         vec3 blockLight = pow2(1.0 / (fadeFactor - fadeFactor * fadeFactor / (1.0 + fadeFactor) * gbufferData.lightmap.x) - 1.0 / fadeFactor) * commonLightColor;
         vanillaLight += blockLight + BASIC_LIGHT;
         #ifdef MOD_NIGHT_VISION_COMPAT
-            vanillaLight += pow(texelFetch(colortex5, ivec2(0), 0).rgb, vec3(2.2)) * NIGHT_VISION_BRIGHTNESS;
+            vec3 nightVisionLight = pow(texelFetch(colortex5, ivec2(0), 0).rgb, vec3(2.2)) * NIGHT_VISION_BRIGHTNESS;
         #else
-            vanillaLight += nightVision * NIGHT_VISION_BRIGHTNESS;
+            vec3 nightVisionLight = vec3(nightVision * NIGHT_VISION_BRIGHTNESS);
         #endif
+        vanillaLight += nightVisionLight;
+
+        // [ColorwheelFix] Light Flywheel parts with the same ambient model Deferred12 uses for solid geometry
+        // (directional sky light, Fresnel-weighted diffuse) so they match blocks rendered without Flywheel.
+        vec3 clrwlDiffuseAbsorption = vec3(1.0 - gbufferData.metalness);
+        if (isTargetClrwl) {
+            vec3 clrwlViewDir = normalize(waterViewPos);
+            float clrwlNdotV = clamp(dot(clrwlViewDir, -gbufferData.normal), 0.0, 1.0);
+            float clrwlDiffuseWeight = pow(1.0 - gbufferData.smoothness, 5.0);
+            #ifndef FULL_REFLECTION
+                clrwlDiffuseWeight = 1.0 - (1.0 - clrwlDiffuseWeight) * sqrt(clamp(gbufferData.smoothness - (1.0 - gbufferData.smoothness) * (1.0 - 0.6666 * gbufferData.metalness), 0.0, 1.0));
+            #endif
+            clrwlDiffuseAbsorption = (1.0 - gbufferData.metalness) * diffuseAbsorptionWeight(clrwlNdotV, gbufferData.smoothness, f0, vec3(1.0));
+            vec3 clrwlLight = blockLight + BASIC_LIGHT + nightVisionLight;
+            #ifdef SHADOW_AND_SKY
+                // Same sky ambient as Deferred12.frag (upstream Sundial Lite formula)
+                vec3 clrwlSkyNormal = worldNormal;
+                if (gbufferData.materialID == MAT_GRASS) {
+                    clrwlSkyNormal = vec3(0.0, 1.0, 0.0);
+                }
+                float clrwlSkyLight = pow2(1.0 / (0.75 - 0.75 * 0.75 / (1.0 + 0.75) * gbufferData.lightmap.y) - 1.0 / 0.75) *
+                    (clrwlSkyNormal.y * 0.3 + 0.6 + mix(dot(clrwlSkyNormal, sunDirection), dot(clrwlSkyNormal, shadowDirection), clamp(-sunDirection.y * 10.0, 0.0, 1.0)) * 0.2);
+                clrwlLight += clrwlSkyLight *
+                    (skyColorUp * 0.8 + sunColor * 2.0 * SUNLIGHT_BRIGHTNESS * (1.0 - (0.75 + 0.25 * float(CLOUD_TYPE != 2)) * weatherStrength)) *
+                    (1.0 - 0.75 * (1.0 - exp2(-RF_DENSITY * 4.0)) * weatherStrength);
+            #endif
+            vanillaLight = clrwlLight * (clrwlDiffuseAbsorption + clrwlDiffuseWeight / PI);
+        }
         solidColor.rgb += gbufferData.albedo.rgb * gbufferData.albedo.w * (gbufferData.emissive * PBR_BRIGHTNESS * PI + vanillaLight * isTargetParticle);
         #if defined HELD_LIGHT_POINT && defined IS_IRIS
             // [Helian-MMCO port] Particles get a simple unshadowed held point light
@@ -221,7 +259,7 @@ void main() {
             }
         #endif
         #if defined SHADOW_AND_SKY || defined END_FLASH
-            float NdotL = clamp(dot(worldNormal, shadowDirection) + isTargetParticle, 0.0, 1.0);
+            float NdotL = clamp(dot(worldNormal, shadowDirection) + isTargetParticle * float(!isTargetClrwl), 0.0, 1.0);
             if (NdotL > 0.0) {
                 vec3 shadow = vec3(1.0);
                 vec3 subsurfaceScattering = vec3(float(gbufferData.porosity > 64.5 / 255.0));
@@ -229,7 +267,7 @@ void main() {
                     waterWorldPos, mat3(gbufferModelViewInverse) * gbufferData.geoNormal, NdotL, gbufferData.smoothness,
                     gbufferData.porosity, gbufferData.lightmap.y, shadow, subsurfaceScattering
                 );
-                shadow *= (1.0 - gbufferData.metalness) * gbufferData.albedo.rgb * gbufferData.albedo.w * isTargetParticle + sunlightSpecular(
+                shadow *= clrwlDiffuseAbsorption * gbufferData.albedo.rgb * gbufferData.albedo.w * isTargetParticle + sunlightSpecular(
                     waterWorldDir, shadowDirection, worldNormal, gbufferData.smoothness * 0.995, NdotL, LdotH, f0, vec3(1.0)
                 ) * airAbsorption(11.4 * gbufferData.smoothness) * clamp(19.0 - gbufferData.smoothness * 20.0, 0.0, 1.0);
                 shadow += subsurfaceScattering * (1.0 - gbufferData.metalness) * gbufferData.albedo.rgb * gbufferData.albedo.w * isTargetParticle;

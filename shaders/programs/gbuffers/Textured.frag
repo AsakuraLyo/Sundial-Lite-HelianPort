@@ -392,6 +392,20 @@ void main() {
         #endif
     }
 
+    #ifdef COLORWHEEL
+        // [ColorwheelFix] Flywheel geometry drawn in Colorwheel's translucent phase lands after deferred lighting.
+        // Tag it so Composite1 shades it as an alpha-blended lit surface instead of refractive stained glass.
+        #ifdef COLORWHEEL_TRANSLUCENT
+            rawData.materialID = MAT_CLRWL_TRANSLUCENT;
+        #else
+            if (flw_material.transparency != FLW_MAT_TRANSPARENCY_OPAQUE &&
+                flw_material.transparency != FLW_MAT_TRANSPARENCY_CRUMBLING &&
+                flw_material.transparency != FLW_MAT_TRANSPARENCY_GLINT) {
+                rawData.materialID = MAT_CLRWL_TRANSLUCENT;
+            }
+        #endif
+    #endif
+
     packUpGbufferDataSolid(rawData, gbufferData0, gbufferData1, gbufferData2);
 }
 
