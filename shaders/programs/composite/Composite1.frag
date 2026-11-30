@@ -195,7 +195,13 @@ void main() {
         #endif
         #ifdef IS_IRIS
             float eyeRelatedDistance = length(waterWorldPos + relativeEyePosition);
-            gbufferData.lightmap.x = max(gbufferData.lightmap.x, heldBlockLightValue / 15.0 * clamp(1.0 - eyeRelatedDistance / 15.0, 0.0, 1.0));
+            #ifdef HELD_LIGHT_POINT
+                // [Helian-MMCO port] Off hand light also counts on translucents
+                int heldLightLevelMax = max(heldBlockLightValue, heldBlockLightValue2);
+            #else
+                int heldLightLevelMax = heldBlockLightValue;
+            #endif
+            gbufferData.lightmap.x = max(gbufferData.lightmap.x, heldLightLevelMax / 15.0 * clamp(1.0 - eyeRelatedDistance / 15.0, 0.0, 1.0));
         #endif
         const float fadeFactor = VANILLA_BLOCK_LIGHT_FADE;
         vec3 blockLight = pow2(1.0 / (fadeFactor - fadeFactor * fadeFactor / (1.0 + fadeFactor) * gbufferData.lightmap.x) - 1.0 / fadeFactor) * commonLightColor;
@@ -206,6 +212,14 @@ void main() {
             vanillaLight += nightVision * NIGHT_VISION_BRIGHTNESS;
         #endif
         solidColor.rgb += gbufferData.albedo.rgb * gbufferData.albedo.w * (gbufferData.emissive * PBR_BRIGHTNESS * PI + vanillaLight * isTargetParticle);
+        #if defined HELD_LIGHT_POINT && defined IS_IRIS
+            // [Helian-MMCO port] Particles get a simple unshadowed held point light
+            if (heldLightLevelMax > 0 && isTargetParticle > 0.5) {
+                float heldRangeFade = clamp(1.0 - length(waterViewPos) / HELD_LIGHT_RANGE, 0.0, 1.0);
+                float heldIntensity = heldLightLevelMax / 15.0 * heldRangeFade * heldRangeFade;
+                solidColor.rgb += commonLightColor * heldIntensity * (gbufferData.albedo.rgb * gbufferData.albedo.w);
+            }
+        #endif
         #if defined SHADOW_AND_SKY || defined END_FLASH
             float NdotL = clamp(dot(worldNormal, shadowDirection) + isTargetParticle, 0.0, 1.0);
             if (NdotL > 0.0) {
